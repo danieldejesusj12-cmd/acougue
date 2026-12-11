@@ -96,6 +96,13 @@ tfoot td{border-bottom:0;border-top:2px solid var(--line);font-weight:700}
 .msg{font-size:13.5px;margin-top:10px;font-weight:500}.msg.bad{color:var(--bad)}.msg.warn{color:var(--warn)}
 .row.cw{display:grid;grid-template-columns:1fr 160px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .row.cw.hd{border-bottom:0;padding:0 0 4px;font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.inf{margin:2px 0 12px}
+.inf summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--mut);font-size:12.5px;font-weight:600;user-select:none;margin:0}
+.inf summary::-webkit-details-marker{display:none}
+.inf summary i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid #cdbfb9;font:700 12px Georgia,serif;color:var(--mut)}
+.inf summary:hover i,.inf[open] summary i{border-color:var(--red);color:var(--red)}
+.inf[open] summary span{color:var(--red)}
+.inf p{margin:8px 0 0;font-size:13px;color:var(--mut);line-height:1.5}
 .grp{font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:14px 0 4px;border-bottom:2px solid var(--line)}
 .grp:first-child{padding-top:2px}
 .cn b{display:block}.cn small{color:var(--mut)}
@@ -184,7 +191,7 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
 <section id="resumo" class="page on">
     <div id="alerts"></div>
   <div class="card"><h2 class="ch">Resumo do mês</h2><p class="sub">Faturamento, gastos e lucro, com base no que você lançou.</p><div class="kpis" id="kpis"></div>
-    <p class="sub" style="margin:12px 0 0">Lucro = faturamento − compras − despesas lançadas no mês. A carne comprada num mês pode ser vendida no outro, então olhe vários meses juntos.</p></div>
+    <details class="inf" style="margin-top:12px"><summary aria-label="Mostrar explicação"><i>i</i><span>Como o lucro é calculado</span></summary><p>Lucro = faturamento − compras − despesas lançadas no mês. A carne comprada num mês pode ser vendida no outro, então olhe vários meses juntos.</p></details></div>
   <div class="card"><h2>Vendas por dia</h2><p class="sub" id="diasSub"></p><div id="dias"></div></div>
   <div class="card"><h2>Mês a mês</h2><p class="sub">Faturamento e gastos de cada mês, terminando em <span class="mlbl2"></span>.</p>
     <div class="chips" id="mmChips" style="margin-bottom:10px"><button class="chip" data-n="6" type="button">6 meses</button><button class="chip" data-n="12" type="button">12 meses</button></div>
@@ -218,7 +225,7 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
   </div>
 
   <div class="card lt" id="lt_c" style="display:none">
-    <h2>Compras</h2><p class="sub">Carne, embalagens e outros insumos. As carcaças lançadas na aba Desossa entram aqui sozinhas.</p>
+    <h2>Compras</h2><details class="inf"><summary aria-label="Mostrar explicação"><i>i</i><span>Saiba mais</span></summary><p>Carne, embalagens e outros insumos. As carcaças lançadas na aba Desossa entram aqui sozinhas.</p></details>
     <div class="grid">
       <div><label>Data</label><input type="date" id="cp_d"></div>
       <div><label>Fornecedor</label><input id="cp_forn" placeholder="Ex.: Frigorífico X"></div>
@@ -267,7 +274,7 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
   </div>
 
   <div class="card"><h2><span class="step">2</span>Peso de cada corte <span id="d_cnt" class="tag mut" style="margin-left:auto"></span></h2>
-    <p class="sub">Digite só o peso do que saiu. Nome e preço de venda vêm da aba <a href="#" data-go="cad" style="color:var(--red)">Cortes</a>. Deixe em branco o que não saiu.</p>
+    <details class="inf"><summary aria-label="Mostrar explicação"><i>i</i><span>Como preencher</span></summary><p>Digite só o peso do que saiu. Nome e preço de venda vêm da aba <a href="#" data-go="cad" style="color:var(--red)">Cortes</a>. Deixe em branco o que não saiu.</p></details>
     <div class="row cw hd"><span>Corte</span><span>Peso</span></div>
     <div id="d_rows"></div>
     <div id="d_msg" class="msg"></div>
@@ -277,7 +284,7 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
     <p class="sub">Custo, valor de cada corte e o preço de venda sugerido.</p>
     <div class="tbl" id="d_tbl"></div>
     <div class="acts"><button class="btn lg" id="d_save" type="button">Salvar desossa</button></div>
-    <p class="sub" style="margin:10px 0 0">Ao salvar: o custo por kg de cada corte é atualizado e o valor pago pela carcaça entra em Compras.</p>
+    <details class="inf" style="margin-top:12px"><summary aria-label="Mostrar explicação"><i>i</i><span>O que acontece ao salvar</span></summary><p>Ao salvar: o custo por kg de cada corte é atualizado e o valor pago pela carcaça entra em Compras.</p></details>
   </div>
 
   <div class="card"><h2>Desossas recentes</h2><div class="tbl" id="lotesTbl"></div></div>
@@ -299,7 +306,7 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
       <button class="chip" type="button" data-m="dian">Dianteiro</button></div>
   </div>
   <div class="card"><h2>Peça emendada</h2>
-    <p class="sub">Para cortes que saem juntos da desossa e só são separados na hora da venda (ex.: picanha e coxão duro). Na Desossa você lança o peso da peça inteira, e os dois cortes ficam com o mesmo custo por kg. Para calcular a margem, o preço da peça é a <b>média</b> dos preços dos dois cortes.</p>
+    <details class="inf"><summary aria-label="Mostrar explicação"><i>i</i><span>Como funciona</span></summary><p>Para cortes que saem juntos da desossa e só são separados na hora da venda (ex.: picanha e coxão duro). Na Desossa você lança o peso da peça inteira, e os dois cortes ficam com o mesmo custo por kg. Para calcular a margem, o preço da peça é a <b>média</b> dos preços dos dois cortes.</p></details>
     <div class="grid">
       <div><label>Corte 1</label><select id="pe_a"></select></div>
       <div><label>Corte 2</label><select id="pe_b"></select></div>
@@ -308,7 +315,7 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
     <div id="pe_msg" class="msg bad"></div>
     <div id="pe_list" style="margin-top:12px"></div>
   </div>
-  <div class="card"><h2>Carnes cadastradas</h2><p class="sub">Margem líquida = (preço − custo − despesas variáveis e fixas dos Ajustes) ÷ preço.</p>
+  <div class="card"><h2>Carnes cadastradas</h2><details class="inf"><summary aria-label="Mostrar explicação"><i>i</i><span>Como a margem é calculada</span></summary><p>Margem líquida = (preço − custo − despesas variáveis e fixas dos Ajustes) ÷ preço.</p></details>
     <div class="chips" id="cadFiltro" style="margin-bottom:10px"><button class="chip" data-f="" type="button">Todos</button><button class="chip" data-f="T" type="button">Traseiro</button><button class="chip" data-f="D" type="button">Dianteiro</button><button class="chip" data-f="1" type="button">1ª</button><button class="chip" data-f="2" type="button">2ª</button></div>
     <div class="tbl" id="cadTbl"></div></div>
 </section>
@@ -348,7 +355,7 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
       <div><label>Despesas fixas <small>(% do faturamento)</small></label><div class="inp pr"><input id="s_df" inputmode="decimal"><span class="u r">%</span></div></div>
       <div><label>Margem de lucro desejada</label><div class="inp pr"><input id="s_ml" inputmode="decimal"><span class="u r">%</span></div></div>
     </div>
-    <p class="sub" style="margin-top:12px">Dica: depois de lançar um mês de vendas e despesas, o Resumo mostra quanto as despesas pesam no faturamento e deixa usar esse valor aqui.</p>
+    <details class="inf"><summary aria-label="Mostrar explicação"><i>i</i><span>Dica</span></summary><p>Dica: depois de lançar um mês de vendas e despesas, o Resumo mostra quanto as despesas pesam no faturamento e deixa usar esse valor aqui.</p></details>
     <div class="acts"><button class="btn" id="s_save" type="button">Salvar ajustes</button></div>
     <div id="s_msg" class="msg bad"></div>
   </div>
@@ -483,6 +490,8 @@ const MODELOS={
   dian:['Acém','Paleta','Peito','Músculo','Cupim','Costela','Carne moída']
 };
 let pesos={};
+const infoOpen={};
+document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)infoOpen[k]=e.target.open},true);
 function renderDesRows(){
   const box=$('#d_rows'),foco=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.w:null;
   if(!S.cortes.length){box.innerHTML=empty('🥩','Nenhum corte cadastrado ainda.')+'<div class="acts" style="justify-content:center;margin-top:0"><button class="btn" type="button" data-go="cad">Cadastrar as carnes</button></div>';return}
@@ -542,7 +551,7 @@ function calcDes(){
     hoje=`<div class="note ${cls}">Vendendo tudo aos <b>seus preços de hoje</b>: faturamento ${brl(fatHoje)}, lucro líquido <b>${brl(luc)}</b> (margem ${pct(mg)}${mg<ml?`, abaixo da meta de ${pct(ml)}`:''}). O preço do açougue é uma média: o corte nobre sustenta os baratos.</div>`}
   tbl.innerHTML=`<table><thead><tr><th>Corte</th><th class="n">Peso</th><th class="n">% da carcaça</th><th class="n">Custo/kg</th><th class="n">Valor do corte</th><th class="n">Preço sugerido/kg</th><th class="n">Preço hoje</th><th class="n">Margem hoje</th></tr></thead>
    <tbody>${linhas}</tbody><tfoot><tr><td>Total</td><td class="n">${kgf(kgCortes)}</td><td class="n">${pct(kgCortes/peso*100)}</td><td></td><td class="n">${brl(somaCusto)}</td><td></td><td></td><td></td></tr></tfoot></table>
-   <p class="sub" style="margin-top:10px">Sugerido = custo × markup (${mkf(mk)}), com despesas de ${pct(dv+df)} e lucro de ${pct(ml)} dos Ajustes. Vendendo tudo ao sugerido: faturamento ${isFinite(somaFat)?brl(somaFat):'—'}${isFinite(somaFat)?`, lucro líquido ${brl(somaFat-somaCusto-somaFat*(dv+df)/100)}`:''}.</p>${hoje}${resumoQuarto(cortes,kgCortes)}`;
+   <details class="inf" data-k="sug"${infoOpen.sug?' open':''} style="margin-top:10px"><summary aria-label="Mostrar explicação"><i>i</i><span>Como o preço sugerido é calculado</span></summary><p>Sugerido = custo × markup (${mkf(mk)}), com despesas de ${pct(dv+df)} e lucro de ${pct(ml)} dos Ajustes. Vendendo tudo ao sugerido: faturamento ${isFinite(somaFat)?brl(somaFat):'—'}${isFinite(somaFat)?`, lucro líquido ${brl(somaFat-somaCusto-somaFat*(dv+df)/100)}`:''}.</p></details>${hoje}${resumoQuarto(cortes,kgCortes)}`;
   return out;
 }
 function resumoQuarto(cortes,kgT){
