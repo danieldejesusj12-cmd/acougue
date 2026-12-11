@@ -69,6 +69,9 @@ tfoot td{border-bottom:0;border-top:2px solid var(--line);font-weight:700}
 .row.cut{display:grid;grid-template-columns:1.7fr 120px 170px 38px;gap:10px;align-items:center;margin-bottom:8px}
 .row.hd{font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
 .x{border:0;background:none;color:#b9aaa4;cursor:pointer;font-size:17px;height:38px;border-radius:8px}.x:hover{background:var(--badbg);color:var(--bad)}
+.row.cw{display:grid;grid-template-columns:1fr 160px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.row.cw.hd{border-bottom:0;padding:0 0 4px;font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.cn b{display:block}.cn small{color:var(--mut)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer;color:#5a4f4a}
 .chip:hover{border-color:var(--red);color:var(--red)}
@@ -91,7 +94,7 @@ dialog h2{margin:0 0 4px;font-size:18px}
  .app{grid-template-columns:1fr}
  aside{position:fixed!important;top:auto!important;bottom:0;left:0;right:0;width:100%;height:auto;transform:translateZ(0);will-change:transform;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:30;box-shadow:0 -4px 20px #0003}
  .brand,.side-foot{display:none}
- nav{flex-direction:row;gap:2px}nav button{flex-direction:column;gap:1px;font-size:11px;padding:7px 2px;justify-content:center;align-items:center;text-align:center}
+ nav{flex-direction:row;gap:2px}nav button{flex-direction:column;gap:1px;font-size:10.5px;padding:7px 2px;justify-content:center;align-items:center;text-align:center}
  #toast{bottom:84px}
  main{padding:20px 14px 100px}.two{grid-template-columns:1fr}.ph h1{font-size:22px}
  .row.cut{grid-template-columns:1fr 84px 104px 34px}.br{grid-template-columns:90px 1fr 80px}
@@ -106,6 +109,7 @@ dialog h2{margin:0 0 4px;font-size:18px}
   <nav id="nav">
     <button data-t="resumo" class="on"><span class="ic">📊</span>Resumo</button>
     <button data-t="des"><span class="ic">🔪</span>Desossa</button>
+    <button data-t="cad"><span class="ic">🥩</span>Cortes</button>
     <button data-t="est"><span class="ic">📦</span>Estoque</button>
     <button data-t="calc"><span class="ic">🧮</span>Calculadora</button>
     <button data-t="cfg"><span class="ic">⚙️</span>Ajustes</button>
@@ -149,16 +153,10 @@ dialog h2{margin:0 0 4px;font-size:18px}
     <div id="d_res" style="margin-top:18px"></div>
   </div>
 
-  <div class="card"><h2><span class="step">2</span>Cortes que saíram</h2>
-    <p class="sub">Peso de cada corte e o preço que você vende hoje (para ver a margem de cada um).</p>
-    <div class="chips"><span class="sub" style="margin:7px 4px 0 0">Preencher lista:</span>
-      <button class="chip" type="button" data-m="tras">Traseiro</button>
-      <button class="chip" type="button" data-m="dian">Dianteiro</button>
-      <button class="chip" type="button" data-m="limpar">Limpar</button></div>
-    <datalist id="dl"></datalist>
-    <div class="row cut hd"><span>Corte</span><span>Peso</span><span>Preço hoje</span><span></span></div>
+  <div class="card"><h2><span class="step">2</span>Peso de cada corte <span id="d_cnt" class="tag mut" style="margin-left:auto"></span></h2>
+    <p class="sub">Digite só o peso do que saiu. Nome e preço de venda vêm da aba <a href="#" data-go="cad" style="color:var(--red)">Cortes</a>. Deixe em branco o que não saiu.</p>
+    <div class="row cw hd"><span>Corte</span><span>Peso</span></div>
     <div id="d_rows"></div>
-    <div class="acts" style="margin-top:6px"><button class="btn ghost sm" id="d_add" type="button">+ Adicionar corte</button></div>
     <div id="d_msg" class="msg"></div>
   </div>
 
@@ -169,17 +167,27 @@ dialog h2{margin:0 0 4px;font-size:18px}
   </div>
 </section>
 
+<!-- ================= CORTES ================= -->
+<section id="cad" class="page">
+  <div class="ph"><h1>Cortes e preços</h1><p>Cadastre as carnes e o preço de venda por kg. Na Desossa você só informa o peso.</p></div>
+  <div class="card"><h2>Novo corte</h2>
+    <div class="acts" style="margin-top:10px">
+      <input id="n_nome" placeholder="Nome do corte (ex.: Picanha)" style="max-width:300px">
+      <div class="inp pl" style="width:170px"><span class="u l">R$</span><input id="n_preco" placeholder="preço/kg" inputmode="decimal"></div>
+      <button class="btn" id="n_add" type="button">Cadastrar</button>
+    </div>
+    <div class="chips" style="margin:16px 0 0"><span class="sub" style="margin:7px 4px 0 0">Ou carregue uma lista (você ajusta os preços depois):</span>
+      <button class="chip" type="button" data-m="tras">Traseiro</button>
+      <button class="chip" type="button" data-m="dian">Dianteiro</button></div>
+  </div>
+  <div class="card"><h2>Carnes cadastradas</h2><p class="sub">Alterar o nome ou o preço aqui vale para a Desossa e o Estoque.</p><div class="tbl" id="cadTbl"></div></div>
+</section>
+
 <!-- ================= ESTOQUE ================= -->
 <section id="est" class="page">
   <div class="ph"><h1>Estoque e preços</h1><p>Margem de cada corte, vendas, perdas e contagem do estoque.</p></div>
   <div class="card">
     <div class="tbl" id="estTbl"></div>
-    <h3>Cadastrar corte novo</h3>
-    <div class="acts" style="margin-top:0">
-      <input id="n_nome" placeholder="Nome do corte" style="max-width:260px">
-      <div class="inp pl" style="width:150px"><span class="u l">R$</span><input id="n_preco" placeholder="preço/kg" inputmode="decimal"></div>
-      <button class="btn ghost" id="n_add" type="button">Cadastrar</button>
-    </div>
   </div>
   <div class="note">💡 <b>Contagem:</b> uma vez por semana, conte o que tem de cada corte e use o botão <b>Contar</b>. A diferença vira perda registrada, e dá para ver de onde ela vem.</div>
 </section>
@@ -307,15 +315,16 @@ const MODELOS={
   tras:['Picanha','Alcatra','Maminha','Contrafilé','Filé mignon','Patinho','Coxão mole','Coxão duro','Lagarto','Fraldinha'],
   dian:['Acém','Paleta','Peito','Músculo','Cupim','Costela','Carne moída']
 };
-function addRow(nome='',kg='',ref=''){
-  const d=document.createElement('div');d.className='row cut';
-  d.innerHTML=`<input class="n" list="dl" placeholder="Nome do corte"><div class="inp pr"><input class="k" inputmode="decimal" placeholder="0"><span class="u r">kg</span></div><div class="inp pl"><span class="u l">R$</span><input class="r" inputmode="decimal" placeholder="0,00"></div><button class="x" type="button" title="Remover">✕</button>`;
-  d.querySelector('.n').value=nome;d.querySelector('.k').value=kg;d.querySelector('.r').value=ref;
-  $('#d_rows').appendChild(d);
+let pesos={};
+function renderDesRows(){
+  const box=$('#d_rows'),foco=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.w:null;
+  if(!S.cortes.length){box.innerHTML=empty('🥩','Nenhum corte cadastrado ainda.')+'<div class="acts" style="justify-content:center;margin-top:0"><button class="btn" type="button" data-go="cad">Cadastrar as carnes</button></div>';return}
+  box.innerHTML=S.cortes.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<div class="row cw" data-id="${c.id}"><div class="cn"><b>${esc(c.nome)}</b><small>${c.preco>0?brl(c.preco)+'/kg':'<span style="color:var(--bad)">sem preço cadastrado</span>'}</small></div><div class="inp pr"><input class="k" data-w="${c.id}" inputmode="decimal" placeholder="0" value="${esc(pesos[c.id]??'')}"><span class="u r">kg</span></div></div>`).join('');
+  if(foco){const el=box.querySelector(`[data-w="${foco}"]`);if(el)el.focus()}
 }
-function resetDes(){$('#d_rows').innerHTML='';['d_nome','d_forn','d_peso','d_preco','d_perda'].forEach(i=>$('#'+i).value='');$('#d_extra').value='0';addRow();addRow();addRow();calcDes()}
+function resetDes(){['d_nome','d_forn','d_peso','d_preco','d_perda'].forEach(i=>$('#'+i).value='');$('#d_extra').value='0';pesos={};renderDesRows();calcDes()}
 function readRows(){
-  return [...document.querySelectorAll('#d_rows .row')].map(r=>({nome:r.querySelector('.n').value.trim(),kg:num(r.querySelector('.k').value),ref:num(r.querySelector('.r').value)}));
+  return [...document.querySelectorAll('#d_rows .row.cw')].map(r=>{const c=S.cortes.find(x=>x.id==r.dataset.id);return{id:c.id,nome:c.nome,kg:num(r.querySelector('.k').value),ref:c.preco||0}});
 }
 function calcDes(){
   const preco=num($('#d_preco').value),peso=num($('#d_peso').value),perda=num($('#d_perda').value),extra=num($('#d_extra').value),modo=$('#d_modo').value;
@@ -326,6 +335,7 @@ function calcDes(){
   const w=r=>modo=='peso'?r.kg:r.kg*r.ref;
   const somaW=cortes.reduce((a,r)=>a+w(r),0);
   const ok=peso>0&&preco>0&&perda>=0&&util>0;
+  $('#d_cnt').textContent=kgCortes>0?kgf(kgCortes)+(util>0?' de '+kgf(util):''):'';
   const out={preco:precoKg,peso,perda,util,extra,total,cortes,somaW,kgCortes,ok,rend:peso>0?kgCortes/peso*100:NaN};
   if(!ok){
     res.innerHTML='';tbl.innerHTML=empty('🥩','Preencha o preço da @, o peso da carcaça e a perda para ver a precificação.');
@@ -342,7 +352,7 @@ function calcDes(){
     <div class="kpi"><span>Carne aproveitável</span><b>${kgf(util)}</b><span class="s">${pct(util/peso*100)} da carcaça</span></div>
     <div class="kpi"><span>Custo da carcaça${extra>0?' (com extras)':''}</span><b>${brl(total)}</b><span class="s">${(peso/ARROBA).toLocaleString('pt-BR',{maximumFractionDigits:2})} @ · ${brl(precoKg)}/kg bruto</span></div></div>${comp}`;
 
-  if(modo=='valor'&&cortes.some(r=>r.ref<=0))msg.textContent='Informe o preço de venda de todos os cortes (ou use o rateio por peso em "Mais opções").',msg.className='msg warn';
+  if(modo=='valor'&&cortes.some(r=>r.ref<=0))msg.textContent='Há cortes sem preço de venda cadastrado (aba Cortes). Cadastre, ou use o rateio por peso em "Mais opções".',msg.className='msg warn';
   if(kgCortes>util*1.005)msg.textContent=`Os cortes somam ${kgf(kgCortes)}, mais que a carne aproveitável (${kgf(util)}).`,msg.className='msg bad';
   else if(cortes.length&&kgCortes<util*0.995){msg.textContent+=(msg.textContent?' ':'')+`Faltam ${kgf(util-kgCortes)} para fechar a carne aproveitável: lance mais cortes ou aumente a perda.`;if(msg.className=='msg')msg.className='msg warn'}
 
@@ -365,35 +375,20 @@ function calcDes(){
   return out;
 }
 ['d_nome','d_forn','d_peso','d_preco','d_perda','d_extra','d_modo'].forEach(i=>$('#'+i).addEventListener('input',calcDes));
-$('#d_rows').addEventListener('input',calcDes);
-$('#d_rows').addEventListener('change',e=>{
-  if(e.target.classList.contains('n')){const r=e.target.closest('.row'),c=S.cortes.find(c=>c.nome.toLowerCase()==e.target.value.trim().toLowerCase());
-    if(c&&c.preco&&!num(r.querySelector('.r').value)){r.querySelector('.r').value=c.preco;calcDes()}}
-});
-$('#d_rows').addEventListener('click',e=>{if(e.target.classList.contains('x')){e.target.closest('.row').remove();calcDes()}});
-$('#d_add').onclick=()=>addRow();
-document.querySelector('.chips').addEventListener('click',e=>{
-  const m=e.target.dataset.m;if(!m)return;
-  if(m=='limpar'){$('#d_rows').innerHTML='';addRow();addRow();addRow();calcDes();return}
-  [...document.querySelectorAll('#d_rows .row')].forEach(r=>{if(!r.querySelector('.n').value&&!r.querySelector('.k').value)r.remove()});
-  const tem=new Set(readRows().map(r=>r.nome.toLowerCase()));
-  MODELOS[m].filter(n=>!tem.has(n.toLowerCase())).forEach(n=>{const c=S.cortes.find(c=>c.nome.toLowerCase()==n.toLowerCase());addRow(n,'',c&&c.preco?c.preco:'')});
-  calcDes();
-});
+$('#d_rows').addEventListener('input',e=>{const id=e.target.dataset.w;if(id)pesos[id]=e.target.value;calcDes()});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go)}});
 $('#d_save').onclick=()=>{
   const c=calcDes(),msg=$('#d_msg');
   const err=t=>{msg.textContent=t;msg.className='msg bad';msg.scrollIntoView({block:'center',behavior:'smooth'})};
   if(!c.ok)return err('Informe o preço da @, o peso da carcaça e a perda (menor que o peso).');
-  if(!c.cortes.length)return err('Adicione ao menos um corte com peso.');
+  if(!c.cortes.length)return err('Digite o peso de ao menos um corte.');
   if(c.somaW<=0)return err('Não foi possível ratear: informe os preços de venda ou use o rateio por peso.');
-  if(c.cortes.some(r=>!r.nome))return err('Dê nome a todos os cortes.');
   if(c.kgCortes>c.util*1.005)return err('Os cortes somam mais que a carne aproveitável.');
   c.cortes.forEach(r=>{
-    let x=S.cortes.find(k=>k.nome.toLowerCase()==r.nome.toLowerCase());
-    if(!x){x={id:uid(),nome:r.nome,preco:r.ref||0,est:0,custo:0};S.cortes.push(x)}
+    const x=S.cortes.find(k=>k.id==r.id);
     const novo=x.est+r.kg;
     x.custo=novo>0?(x.est*x.custo+r.kg*r.custo)/novo:r.custo;
-    x.est=novo;if(!x.preco&&r.ref)x.preco=r.ref;
+    x.est=novo;
   });
   S.lotes.unshift({id:uid(),d:Date.now(),nome:$('#d_nome').value.trim()||'Carcaça',forn:$('#d_forn').value.trim(),peso:c.peso,preco:c.preco,extra:c.extra,total:c.total,rend:c.rend,perdaKg:c.perda});
   save();resetDes();render();window.scrollTo(0,0);
@@ -403,7 +398,7 @@ $('#d_save').onclick=()=>{
 /* ---------- estoque ---------- */
 function renderEst(){
   const {dv,df,ml}=S.cfg,mk=markup(dv,df,ml);
-  if(!S.cortes.length){$('#estTbl').innerHTML=empty('📦','Nenhum corte ainda. Faça uma desossa ou cadastre um corte abaixo.');return}
+  if(!S.cortes.length){$('#estTbl').innerHTML=empty('📦','Nenhum corte ainda. Cadastre as carnes na aba Cortes ou faça uma desossa.');return}
   const rows=S.cortes.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>{
     const m=margemLiq(c.preco,c.custo,dv,df),sug=c.custo*mk;
     let tag='<span class="tag mut">sem preço</span>';
@@ -453,11 +448,34 @@ $('#m_ok').onclick=()=>{
   S.movs.unshift({id:uid(),d:Date.now(),nome:c.nome,tipo,kg,valor:tipo=='venda'?kg*p:0,custo:kg*c.custo,motivo:tipo=='perda'?$('#m_motivo').value:''});
   save();$('#dlg').close();render();toast(tipo=='venda'?'Venda lançada ✓':'Perda registrada',tipo=='venda');
 };
+function renderCad(){
+  const box=$('#cadTbl');
+  if(!S.cortes.length){box.innerHTML=empty('🥩','Nenhum corte cadastrado. Cadastre acima ou carregue uma lista pronta.');return}
+  box.innerHTML=`<table><thead><tr><th>Corte</th><th class="n">Preço de venda</th><th class="n">Em estoque</th><th></th></tr></thead><tbody>${S.cortes.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<tr><td><input data-cn="${c.id}" value="${esc(c.nome)}" style="height:38px;min-width:150px"></td><td class="n"><div class="inp pl" style="width:130px;margin-left:auto"><span class="u l">R$</span><input data-cp="${c.id}" value="${c.preco||''}" inputmode="decimal" placeholder="0,00" style="height:38px;text-align:right"></div></td><td class="n">${kgf(c.est)}</td><td class="n"><button class="x" data-cdel="${c.id}" title="Excluir">🗑</button></td></tr>`).join('')}</tbody></table>`;
+}
+function refreshOthers(){renderResumo();renderEst();renderDesRows();calcDes()}
+$('#cadTbl').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.cp){const c=S.cortes.find(x=>x.id==t.dataset.cp);c.preco=num(t.value);save();refreshOthers()}
+  if(t.dataset.cn){const c=S.cortes.find(x=>x.id==t.dataset.cn),n=t.value.trim();
+    if(!n||S.cortes.some(x=>x!=c&&x.nome.toLowerCase()==n.toLowerCase())){t.value=c.nome;return toast(n?'Já existe um corte com esse nome.':'O nome não pode ficar vazio.')}
+    c.nome=n;save();refreshOthers()}
+});
+$('#cadTbl').addEventListener('click',e=>{
+  const id=e.target.dataset.cdel;if(!id)return;const c=S.cortes.find(x=>x.id==id);
+  if(confirm(`Excluir "${c.nome}"?${c.est>0?' Ele tem '+kgf(c.est)+' em estoque, que será perdido.':''}`)){S.cortes=S.cortes.filter(x=>x!=c);delete pesos[id];save();render()}
+});
+document.querySelector('#cad .chips').addEventListener('click',e=>{
+  const m=e.target.dataset.m;if(!m)return;
+  const novos=MODELOS[m].filter(n=>!S.cortes.some(c=>c.nome.toLowerCase()==n.toLowerCase()));
+  novos.forEach(n=>S.cortes.push({id:uid(),nome:n,preco:0,est:0,custo:0}));
+  save();render();toast(novos.length?novos.length+' cortes adicionados. Agora informe os preços.':'Esses cortes já estão cadastrados.',novos.length>0);
+});
 $('#n_add').onclick=()=>{
   const nome=$('#n_nome').value.trim();if(!nome)return;
   if(S.cortes.some(c=>c.nome.toLowerCase()==nome.toLowerCase()))return toast('Esse corte já existe.');
   S.cortes.push({id:uid(),nome,preco:num($('#n_preco').value),est:0,custo:0});
-  $('#n_nome').value='';$('#n_preco').value='';save();render();toast('Corte cadastrado ✓',true);
+  $('#n_nome').value='';$('#n_preco').value='';save();render();toast('Corte cadastrado ✓',true);$('#n_nome').focus();
 };
 
 /* ---------- resumo ---------- */
@@ -511,8 +529,7 @@ $('#b_file').onchange=e=>{
 $('#b_rst').onclick=()=>{if(confirm('Apagar TODOS os dados deste navegador? Isso não pode ser desfeito. Exporte um backup antes.')){try{localStorage.removeItem(KEY)}catch(e){}S=load();fillCfg();fillCalcDefaults();calc();resetDes();render()}};
 
 function render(){
-  $('#dl').innerHTML=S.cortes.map(c=>`<option value="${esc(c.nome)}">`).join('');
-  renderResumo();renderEst();calcDes();
+  renderCad();renderResumo();renderEst();renderDesRows();calcDes();
 }
 fillCfg();fillCalcDefaults();calc();resetDes();render();
 </script>
