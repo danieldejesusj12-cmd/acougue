@@ -94,7 +94,7 @@ tfoot td{border-bottom:0;border-top:2px solid var(--line);font-weight:700}
 .tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
 .tag.ok{background:var(--okbg);color:var(--ok)}.tag.warn{background:var(--warnbg);color:var(--warn)}.tag.bad{background:var(--badbg);color:var(--bad)}.tag.mut{background:#eee9e6;color:var(--mut)}
 .msg{font-size:13.5px;margin-top:10px;font-weight:500}.msg.bad{color:var(--bad)}.msg.warn{color:var(--warn)}
-.row.cw{display:grid;grid-template-columns:36px 1fr 150px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.row.cw{display:grid;grid-template-columns:1fr 150px 32px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .row.cw.hd{border-bottom:0;padding:0 0 4px;font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
 .inf{margin:2px 0 12px}
 .inf summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--mut);font-size:12.5px;font-weight:600;user-select:none;margin:0}
@@ -103,8 +103,10 @@ tfoot td{border-bottom:0;border-top:2px solid var(--line);font-weight:700}
 .inf summary:hover i,.inf[open] summary i{border-color:var(--red);color:var(--red)}
 .inf[open] summary span{color:var(--red)}
 .inf p{margin:8px 0 0;font-size:13px;color:var(--mut);line-height:1.5}
-.pen{border:0;background:#f3ece8;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:15px;line-height:1}
-.pen:hover,.pen:active{background:var(--redbg)}
+.ed{position:sticky;right:0;background:#fff;width:40px;padding:0 6px 0 2px!important;box-shadow:-10px 0 8px -8px #0002;text-align:center}
+tbody tr:hover .ed{background:#fcfaf9}
+.pen{border:0;background:none;color:#c9beb8;border-radius:8px;width:32px;height:32px;cursor:pointer;display:inline-grid;place-items:center;padding:0;vertical-align:middle}
+.pen:hover,.pen:active{color:var(--ink);background:#f3ece8}
 dialog{border:0;border-radius:16px;padding:24px;width:min(400px,92vw);box-shadow:0 20px 60px #0005;color:var(--ink)}
 dialog::backdrop{background:#150f0e99}
 dialog h2{margin:0;font-size:18px}
@@ -296,7 +298,7 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
 
   <div class="card"><h2><span class="step">2</span>Peso de cada corte <span id="d_cnt" class="tag mut" style="margin-left:auto"></span></h2>
     <details class="inf"><summary aria-label="Mostrar explicação"><i>i</i><span>Como preencher</span></summary><p>Digite só o peso do que saiu. Nome e preço de venda vêm da aba <a href="#" data-go="cad" style="color:var(--red)">Cortes</a>. Deixe em branco o que não saiu.</p></details>
-    <div class="row cw hd"><span></span><span>Corte</span><span>Peso</span></div>
+    <div class="row cw hd"><span>Corte</span><span>Peso</span><span></span></div>
     <div id="d_rows"></div>
     <div id="d_msg" class="msg"></div>
   </div>
@@ -455,6 +457,7 @@ let mes=hojeStr().slice(0,7);
 const markup=(dv,df,ml)=>{const d=100-(dv+df+ml);return d>0?100/d:NaN};
 const margemLiq=(p,c,dv,df)=>p>0?(p-c-p*(dv+df)/100)/p*100:NaN;
 const pv=c=>{if(c.partes){const v=c.partes.map(p=>{const x=S.cortes.find(k=>k.id==p.id);return x&&x.preco>0?x.preco:0}).filter(n=>n>0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}return c.preco||0};
+const PEN='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 const QN={T:'Traseiro',D:'Dianteiro'};
 function qInfo(c){
   if(c.partes){const ps=c.partes.map(p=>S.cortes.find(k=>k.id==p.id)).filter(Boolean),q=[...new Set(ps.map(p=>p.quarto||''))],ca=[...new Set(ps.map(p=>p.cat||''))];
@@ -535,7 +538,7 @@ function renderDesRows(){
   const itens=S.cortes.filter(c=>!emPeca.has(c.id)),ord={T:0,D:1,'':2},anyQ=itens.some(c=>qInfo(c).q);
   itens.sort((a,b)=>(ord[qInfo(a).q]-ord[qInfo(b).q])||a.nome.localeCompare(b.nome));
   let ult=null;
-  box.innerHTML=itens.map(c=>{const g=qInfo(c).q,cab=anyQ&&g!==ult?`<div class="grp">${g?qIcon(g):''}${QN[g]||'Sem classificação'}</div>`:'';ult=g;return cab+`<div class="row cw" data-id="${c.id}">${c.partes?'<span></span>':`<button class="pen" type="button" data-edit="${c.id}" aria-label="Editar ${esc(c.nome)}" title="Editar nome, preço e classe">✏️</button>`}<div class="cn"><b>${esc(c.nome)}${qTag(c)}</b><small>${pv(c)>0?brl(pv(c))+'/kg'+(c.partes?' (média estimada) · peça emendada':''):'<span style="color:var(--bad)">sem preço cadastrado</span>'}</small></div><div class="inp pr"><input class="k" data-w="${c.id}" inputmode="decimal" placeholder="0" value="${esc(pesos[c.id]??'')}"><span class="u r">kg</span></div></div>`}).join('');
+  box.innerHTML=itens.map(c=>{const g=qInfo(c).q,cab=anyQ&&g!==ult?`<div class="grp">${g?qIcon(g):''}${QN[g]||'Sem classificação'}</div>`:'';ult=g;return cab+`<div class="row cw" data-id="${c.id}"><div class="cn"><b>${esc(c.nome)}${qTag(c)}</b><small>${pv(c)>0?brl(pv(c))+'/kg'+(c.partes?' (média estimada) · peça emendada':''):'<span style="color:var(--bad)">sem preço cadastrado</span>'}</small></div><div class="inp pr"><input class="k" data-w="${c.id}" inputmode="decimal" placeholder="0" value="${esc(pesos[c.id]??'')}"><span class="u r">kg</span></div>${c.partes?'<span></span>':`<button class="pen" type="button" data-edit="${c.id}" aria-label="Editar ${esc(c.nome)}" title="Editar nome, preço e classe">${PEN}</button>`}</div>`}).join('');
   if(foco){const el=box.querySelector(`[data-w="${foco}"]`);if(el)el.focus()}
 }
 function resetDes(){['d_nome','d_forn','d_peso','d_preco','d_perda'].forEach(i=>$('#'+i).value='');$('#d_extra').value='0';pesos={};renderDesRows();calcDes()}
@@ -660,7 +663,7 @@ function renderCad(){
   const lista=todos.filter(c=>!filtroCad||(filtroCad=='T'||filtroCad=='D'?c.quarto==filtroCad:c.cat==filtroCad)).sort((a,b)=>a.nome.localeCompare(b.nome));
   if(todos.length&&!lista.length){box.innerHTML=empty('🔎','Nenhum corte nesse filtro. Use o lápis para marcar o quarto e a qualidade.');return}
   if(!lista.length){box.innerHTML=empty('🥩','Nenhum corte cadastrado. Cadastre acima ou carregue uma lista pronta.');return}
-  box.innerHTML=`<table><thead><tr><th></th><th>Corte</th><th class="n">Preço de venda</th><th class="n">Custo/kg</th><th class="n">Sugerido</th><th class="n">Margem líq.</th><th>Situação</th><th></th></tr></thead><tbody>${lista.map(c=>{const k=cadCells(c);return `<tr data-r="${c.id}"><td style="width:44px"><button class="pen" data-edit="${c.id}" title="Editar" aria-label="Editar ${esc(c.nome)}">✏️</button></td><td><b>${esc(c.nome)}</b>${qTag(c)}${pecaDe(c)?`<small style="color:var(--mut);display:block;margin-top:3px">na desossa entra junto: ${esc(pecaDe(c).nome)}</small>`:''}</td><td class="n"><b>${c.preco>0?brl(c.preco):'—'}</b></td><td class="n cc">${k[0]}</td><td class="n cc">${k[1]}</td><td class="n cc">${k[2]}</td><td class="cc">${k[3]}</td><td class="n" style="white-space:nowrap">${c.custo>0?`<button class="btn ghost sm" data-ap="${c.id}" title="Usar o preço sugerido">Usar sugerido</button> `:''}<button class="x" data-cdel="${c.id}" title="Excluir">🗑</button></td></tr>`}).join('')}</tbody></table>`;
+  box.innerHTML=`<table><thead><tr><th>Corte</th><th class="n">Preço de venda</th><th class="n">Custo/kg</th><th class="n">Sugerido</th><th class="n">Margem líq.</th><th>Situação</th><th></th><th class="ed"></th></tr></thead><tbody>${lista.map(c=>{const k=cadCells(c);return `<tr data-r="${c.id}"><td><b>${esc(c.nome)}</b>${qTag(c)}${pecaDe(c)?`<small style="color:var(--mut);display:block;margin-top:3px">na desossa entra junto: ${esc(pecaDe(c).nome)}</small>`:''}</td><td class="n"><b>${c.preco>0?brl(c.preco):'—'}</b></td><td class="n cc">${k[0]}</td><td class="n cc">${k[1]}</td><td class="n cc">${k[2]}</td><td class="cc">${k[3]}</td><td class="n" style="white-space:nowrap">${c.custo>0?`<button class="btn ghost sm" data-ap="${c.id}" title="Usar o preço sugerido">Usar sugerido</button> `:''}<button class="x" data-cdel="${c.id}" title="Excluir">🗑</button></td><td class="ed"><button class="pen" data-edit="${c.id}" title="Editar" aria-label="Editar ${esc(c.nome)}">${PEN}</button></td></tr>`}).join('')}</tbody></table>`;
 }
 function refreshOthers(){renderResumo();renderDesRows();calcDes()}
 $('#cadTbl').addEventListener('click',e=>{
