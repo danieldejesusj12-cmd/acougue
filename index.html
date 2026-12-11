@@ -103,7 +103,7 @@ tfoot td{border-bottom:0;border-top:2px solid var(--line);font-weight:700}
 .inf summary:hover i,.inf[open] summary i{border-color:var(--red);color:var(--red)}
 .inf[open] summary span{color:var(--red)}
 .inf p{margin:8px 0 0;font-size:13px;color:var(--mut);line-height:1.5}
-.qi{width:30px;height:18px;display:block;flex:none}
+.qi{width:30px;height:18.5px;display:block;flex:none}
 .tg{display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
 .tg button{border:1.5px solid var(--line);background:#fff;border-radius:8px;height:32px;min-width:38px;padding:0 5px;font:700 12px -apple-system,"Segoe UI",sans-serif;cursor:pointer;color:var(--mut);display:inline-grid;place-items:center}
 .tg button .qi{opacity:.5}
@@ -111,9 +111,9 @@ tfoot td{border-bottom:0;border-top:2px solid var(--line);font-weight:700}
 .tg button.on .qi{opacity:1}
 .tg .sv{width:1px;height:18px;background:var(--line);margin:0 3px}
 .qb{display:inline-flex;align-items:center;gap:4px;margin-left:7px;vertical-align:middle;font-size:11.5px;font-weight:700;color:var(--mut)}
-.qb .qi{width:26px;height:15px}
+.qb .qi{width:26px;height:16.1px}
 .grp{display:flex;align-items:center;gap:8px}
-.grp .qi{width:28px;height:17px}
+.grp .qi{width:30px;height:18.5px}
 .grp{font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:14px 0 4px;border-bottom:2px solid var(--line)}
 .grp:first-child{padding-top:2px}
 .cn b{display:block}.cn small{color:var(--mut)}
@@ -175,9 +175,9 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
 </head>
 <body data-page="resumo">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-  <g id="vaca"><path d="M9 5h20a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z"/><path d="M6 7 1 9.5v3.5l2 2 4-1z"/><path d="M8 16h3v7H8zM12.5 16h3v7h-3zM24 16h3v7h-3zM28.5 16h3v7h-3z"/><path d="M32 7l4 1v6h-1.5V9.3L32 9z"/></g>
-  <clipPath id="clipF"><rect x="0" y="0" width="19" height="24"/></clipPath>
-  <clipPath id="clipR"><rect x="19" y="0" width="21" height="24"/></clipPath>
+  <g id="vaca"><path d="M0 90 L1 82 L7 76 L11 68 L12 53 L13 53 L14 44 L17 38 L21 35 L21 33 L24 30 L36 24 L53 23 L53 24 L66 24 L66 25 L74 25 L74 26 L92 26 L92 27 L126 26 L126 25 L136 25 L136 24 L144 24 L144 23 L162 24 L155 17 L155 13 L158 13 L158 12 L173 13 L173 11 L170 9 L170 6 L169 6 L169 3 L171 0 L174 1 L177 7 L194 7 L194 8 L199 6 L201 0 L204 0 L205 8 L200 14 L203 16 L203 18 L209 24 L209 26 L220 34 L219 43 L215 47 L213 48 L189 48 L185 50 L180 56 L176 69 L174 71 L174 74 L172 75 L170 81 L168 82 L166 87 L162 90 L162 92 L159 95 L158 118 L159 118 L160 128 L163 133 L162 136 L152 136 L151 135 L147 111 L146 111 L146 107 L144 103 L141 103 L139 113 L138 113 L138 119 L137 119 L137 129 L138 129 L139 135 L138 136 L127 136 L126 134 L126 97 L125 96 L77 96 L76 98 L74 98 L72 101 L69 102 L69 106 L67 109 L64 109 L63 104 L56 103 L55 114 L56 114 L58 124 L64 133 L63 136 L51 136 L47 122 L46 122 L46 118 L44 116 L42 105 L41 103 L39 103 L33 108 L30 114 L29 124 L30 124 L31 136 L19 136 L19 133 L18 133 L18 103 L25 90 L25 72 L24 72 L23 58 L22 58 L22 46 L20 48 L18 58 L17 58 L13 88 L7 96 L4 96Z"/></g>
+  <clipPath id="clipT"><rect x="0" y="0" width="99" height="136"/></clipPath>
+  <clipPath id="clipD"><rect x="99" y="0" width="121" height="136"/></clipPath>
 </defs></svg>
 <div class="app">
 <aside>
@@ -447,7 +447,7 @@ function qInfo(c){
   return{q:c.quarto||'',c:c.cat||''}
 }
 const catL=v=>v=='1'?'1ª':v=='2'?'2ª':v=='M'?'1ª e 2ª':'';
-const qIcon=q=>`<svg class="qi" viewBox="0 0 40 24" role="img" aria-label="${QN[q]}"><use href="#vaca" fill="#d9cfca"/><use href="#vaca" fill="#b3171c" clip-path="url(#${q=='T'?'clipR':'clipF'})"/></svg>`;
+const qIcon=q=>`<svg class="qi" viewBox="0 0 220 136" role="img" aria-label="${QN[q]}"><use href="#vaca" fill="#d9cfca"/><use href="#vaca" fill="#b3171c" clip-path="url(#${q=='T'?'clipT':'clipD'})"/></svg>`;
 const qTag=c=>{const i=qInfo(c),t=[QN[i.q],catL(i.c)].filter(Boolean).join(' · ');return t?`<span class="qb" title="${t}">${i.q?qIcon(i.q):''}${catL(i.c)?`<span>${i.c=='M'?'1ª·2ª':catL(i.c)}</span>`:''}</span>`:''};
 function tgHtml(id,q,c){
   const b=(k,v,inner,label)=>{const on=(k=='quarto'?q:c)==v;return `<button type="button" data-tg="${id}|${k}|${v}" class="${on?'on':''}" title="${label}" aria-label="${label}" aria-pressed="${on}">${inner}</button>`};
