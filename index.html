@@ -619,6 +619,26 @@ $('#b_rst').onclick=()=>{if(confirm('Apagar TODOS os dados deste navegador? Isso
 function render(){
   renderCad();renderResumo();renderEst();renderDesRows();calcDes();
 }
+/* ---------- preços: vírgula e 2 casas ao apertar Enter ---------- */
+const PRECO_SEL='#d_preco,#n_preco,#c_pp,#c_custo,#m_preco,[data-cp],[data-p]';
+const isPreco=el=>el&&el.matches&&el.matches(PRECO_SEL);
+function fmtPreco(el){
+  if(el.value.trim()==='')return;
+  const n=num(el.value);
+  el.value=n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));
+}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing)return;
+  const el=e.target;if(!el||el.tagName!=='INPUT')return;
+  const inDlg=el.closest('#dlg'),inSep=el.closest('#dlgSep');
+  if(inDlg||inSep)e.preventDefault();
+  if(isPreco(el)){e.preventDefault();fmtPreco(el);if(!inDlg)el.blur()}
+  if(inDlg){if(el.id=='m_kg'&&$('#m_pbox').style.display!='none')$('#m_preco').focus();else $('#m_ok').click()}
+  if(inSep){const l=[...document.querySelectorAll('#dlgSep input')],i=l.indexOf(el);if(i<l.length-1)l[i+1].focus();else $('#sp_ok').click()}
+});
+document.addEventListener('focusout',e=>{if(isPreco(e.target)&&!e.target.closest('dialog'))fmtPreco(e.target)});
+
 fillCfg();fillCalcDefaults();calc();resetDes();render();
 </script>
 </body>
