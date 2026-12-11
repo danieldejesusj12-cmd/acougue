@@ -29,7 +29,8 @@ aside{background:var(--side);color:#e9dfdb;padding:20px 14px;position:sticky;top
 .logoPrev img,.has-logo img{width:100%;height:100%;object-fit:contain;display:block}
 .has-logo{padding:3px;overflow:hidden}
 .brand i{font-style:normal;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--red);font-size:19px}
-nav{display:flex;flex-direction:column;gap:4px}
+nav{display:flex;flex-direction:column;gap:4px;position:relative}
+.lens{display:none}
 nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;color:#cbbfba;padding:11px 12px;border-radius:10px;font:inherit;cursor:pointer;transition:.15s}
 nav button .ic{font-size:18px;width:22px;text-align:center}
 nav button:hover{background:#2e2624;color:#fff}
@@ -194,7 +195,17 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
  nav{gap:4px}
  nav button{color:#6f635e;border-radius:22px;padding:8px 2px 7px}
  nav button:hover{background:rgba(35,29,27,.05);color:var(--ink)}
- nav button.on{background:rgba(179,23,28,.13);color:var(--red);font-weight:700}
+ nav{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ nav button{position:relative;z-index:1;background:transparent!important;transition:color .25s}
+ nav button.on,nav button.hl{color:var(--red);font-weight:700}
+ nav.dragging button.on:not(.hl){color:#6f635e}
+ .lens{display:block;position:absolute;left:0;top:0;border-radius:24px;pointer-events:none;z-index:0;transform-origin:50% 50%;will-change:transform;
+  transition:opacity .3s,background .35s,box-shadow .35s;
+  background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.58) 55%,rgba(255,226,226,.55));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,1),inset 0 -2px 5px rgba(179,23,28,.12),0 3px 12px rgba(35,29,27,.17),0 0 0 .5px rgba(255,255,255,.8);
+  -webkit-backdrop-filter:blur(8px) saturate(1.8);backdrop-filter:blur(8px) saturate(1.8)}
+ .lens.press{background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.28) 55%,rgba(255,196,196,.42));
+  box-shadow:inset 0 1.5px 2px rgba(255,255,255,1),inset 0 -4px 10px rgba(179,23,28,.20),0 12px 30px rgba(179,23,28,.30),0 0 0 .5px rgba(255,255,255,.95)}
  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){aside{background:rgba(255,255,255,.96)}}
  #toast{bottom:104px}
  main{padding:20px 14px 120px}.two{grid-template-columns:1fr}.ph h1{font-size:22px}
@@ -213,6 +224,7 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
 <aside>
   <div class="brand"><i id="brandIco">🥩</i><span id="brandNome">Açougue</span></div>
   <nav id="nav">
+    <span class="lens" id="lens" aria-hidden="true"></span>
     <button data-t="resumo" class="on"><span class="ic">📊</span>Resumo</button>
     <button data-t="lan"><span class="ic">💰</span>Vendas</button>
     <button data-t="des"><span class="ic">🔪</span>Desossa</button>
@@ -551,9 +563,59 @@ function go(t){
   document.body.dataset.page=t;
   document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.t==t));
   document.querySelectorAll('main .page').forEach(x=>x.classList.toggle('on',x.id==t));
-  window.scrollTo(0,0);render();
+  lensTo(t);window.scrollTo(0,0);render();
 }
-$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)});
+/* ---------- seletor de abas: lente de vidro líquido ---------- */
+const lensEl=$('#lens'),navEl=$('#nav'),MQ=window.matchMedia('(max-width:900px)'),REDUZ=window.matchMedia('(prefers-reduced-motion: reduce)');
+const L={x:0,v:0,tx:0,s:1,ts:1,raf:0};
+let arrasto=null,suprimirClique=false;
+const tabBtns=()=>[...navEl.querySelectorAll('button:not(.sec)')];
+function lensSize(){const b=tabBtns()[0];if(!b)return;lensEl.style.width=b.offsetWidth+'px';lensEl.style.height=b.offsetHeight+'px';lensEl.style.top=b.offsetTop+'px'}
+function lensDraw(){
+  const st=Math.min(.3,Math.abs(L.v)/60),sx=L.s*(1+st),sy=L.s*(1-st*.45);   // estica com a velocidade, como líquido
+  lensEl.style.transform=`translate3d(${L.x}px,0,0) scale(${sx},${sy})`;
+}
+function lensLoop(){
+  L.raf=0;const solto=!arrasto;
+  L.v=(L.v+(L.tx-L.x)*(solto?.13:.34))*(solto?.76:.58);L.x+=L.v;     // mola: solta = elástica, arrastando = presa ao dedo
+  L.s+=(L.ts-L.s)*.2;
+  lensDraw();
+  if(Math.abs(L.tx-L.x)>.05||Math.abs(L.v)>.05||Math.abs(L.ts-L.s)>.002)L.raf=requestAnimationFrame(lensLoop);
+  else{L.x=L.tx;L.v=0;L.s=L.ts;lensDraw()}
+}
+const lensKick=()=>{if(!L.raf)L.raf=requestAnimationFrame(lensLoop)};
+function lensTo(t,instante){
+  const b=tabBtns().find(x=>x.dataset.t==t);lensEl.style.opacity=b?'1':'0';if(!b)return;
+  lensSize();L.tx=b.offsetLeft;
+  if(instante||REDUZ.matches){L.x=L.tx;L.v=0;lensDraw()}else lensKick();
+}
+function lensFollow(cx){
+  const bs=tabBtns(),w=bs[0].offsetWidth,r=navEl.getBoundingClientRect();
+  L.tx=Math.min(bs[bs.length-1].offsetLeft,Math.max(bs[0].offsetLeft,cx-r.left-w/2));
+  const c=L.tx+w/2;let best=bs[0],bd=1e9;
+  bs.forEach(b=>{const d=Math.abs(c-(b.offsetLeft+b.offsetWidth/2));if(d<bd){bd=d;best=b}});
+  bs.forEach(b=>b.classList.toggle('hl',b===best));return best;
+}
+navEl.addEventListener('pointerdown',e=>{
+  if(!MQ.matches||(e.pointerType==='mouse'&&e.button!==0)||!e.target.closest('button:not(.sec)'))return;
+  arrasto={id:e.pointerId};
+  try{navEl.setPointerCapture(e.pointerId)}catch(_){}
+  navEl.classList.add('dragging');lensEl.classList.add('press');L.ts=REDUZ.matches?1:1.17;
+  lensSize();lensFollow(e.clientX);lensKick();
+});
+navEl.addEventListener('pointermove',e=>{if(arrasto&&e.pointerId===arrasto.id){lensFollow(e.clientX);lensKick()}});
+function fimArrasto(e,cancelado){
+  if(!arrasto||e.pointerId!==arrasto.id)return;
+  const bs=tabBtns(),alvo=cancelado?(bs.find(b=>b.dataset.t==document.body.dataset.page)||bs[0]):lensFollow(e.clientX);
+  arrasto=null;navEl.classList.remove('dragging');lensEl.classList.remove('press');bs.forEach(b=>b.classList.remove('hl'));
+  L.ts=1;suprimirClique=true;setTimeout(()=>suprimirClique=false,400);
+  L.tx=alvo.offsetLeft;lensKick();
+  if(!cancelado&&alvo.dataset.t!==document.body.dataset.page)go(alvo.dataset.t);
+}
+navEl.addEventListener('pointerup',e=>fimArrasto(e,false));
+navEl.addEventListener('pointercancel',e=>fimArrasto(e,true));
+window.addEventListener('resize',()=>lensTo(document.body.dataset.page,true));
+navEl.addEventListener('click',e=>{if(suprimirClique)return;const b=e.target.closest('button');if(b)go(b.dataset.t)});
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go)}
   const m=e.target.closest('[data-mes]');if(m){mes=mesShift(mes,+m.dataset.mes);render()}
@@ -900,6 +962,7 @@ function render(){
 }
 ['v_d','cp_d','g_d'].forEach(i=>$('#'+i).value=hojeStr());
 applyBrand();drawNovo();fillCfg();resetDes();render();
+lensTo(document.body.dataset.page||'resumo',true);setTimeout(()=>lensTo(document.body.dataset.page,true),150);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
