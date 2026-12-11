@@ -57,7 +57,7 @@ main{padding:30px 34px 70px;max-width:1120px;width:100%;min-width:0}
 .more.open{display:block}
 .more button{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;padding:13px 12px;border-radius:10px;font:inherit;font-size:15px;cursor:pointer;text-align:left;color:var(--ink)}
 .more button:active{background:var(--redbg)}
-.page{display:none}.page.on{display:block;animation:in .18s ease}
+.page{display:none}.page.on{display:block}
 @keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .ph{margin-bottom:20px}.ph h1{font-size:26px;margin:0;letter-spacing:-.3px}.ph p{margin:4px 0 0;color:var(--mut)}
 .card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:22px;margin-bottom:18px;min-width:0}
@@ -213,6 +213,50 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
  .br{grid-template-columns:90px 1fr 84px}
  .card{padding:18px 16px}
 }
+
+/* ===== vidro líquido na tela inicial ===== */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .9s ease;
+ background:radial-gradient(520px 360px at 88% -4%,rgba(179,23,28,.11),transparent 65%),radial-gradient(460px 380px at -8% 58%,rgba(255,168,120,.14),transparent 65%),radial-gradient(420px 320px at 70% 105%,rgba(179,23,28,.08),transparent 65%)}
+body[data-page=resumo]::before{opacity:1}
+#resumo .card,#resumo .mbar,#resumo .mais>summary{position:relative;isolation:isolate;
+ background:linear-gradient(150deg,rgba(255,255,255,.9),rgba(255,255,255,.55));
+ -webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
+ border:1px solid rgba(255,255,255,.9);
+ box-shadow:0 12px 36px rgba(35,29,27,.09),0 1px 2px rgba(35,29,27,.05),inset 0 1.5px 0 #fff,inset 1.5px 0 0 rgba(255,255,255,.7),inset 0 -1.5px 0 rgba(35,29,27,.05)}
+#resumo .card{border-radius:24px}
+#resumo .mais>summary{border-radius:20px}
+#resumo .kpi{position:relative;isolation:isolate;background:linear-gradient(150deg,rgba(255,255,255,.85),rgba(255,255,255,.4));border:1px solid rgba(255,255,255,.95);border-radius:18px;
+ box-shadow:0 6px 18px rgba(35,29,27,.07),inset 0 1.5px 0 #fff,inset 0 -1px 0 rgba(35,29,27,.04);-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6)}
+#resumo .kpi.main{background:linear-gradient(150deg,rgba(226,58,64,.97),rgba(146,18,24,.97));border-color:rgba(255,255,255,.35);
+ box-shadow:0 16px 34px rgba(179,23,28,.36),inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -2px 6px rgba(70,5,8,.28)}
+#resumo .note{border-radius:16px;background:linear-gradient(150deg,rgba(253,240,217,.9),rgba(253,240,217,.6));border:1px solid rgba(255,255,255,.8);box-shadow:0 6px 18px rgba(168,95,0,.10),inset 0 1.5px 0 rgba(255,255,255,.9)}
+/* brilho especular que segue o dedo/mouse */
+#resumo .card::before,#resumo .mbar::before,#resumo .mais>summary::before,#resumo .kpi::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+ background:radial-gradient(240px circle at var(--mx,28%) var(--my,-10%),rgba(255,255,255,.8),rgba(255,255,255,0) 62%);opacity:.5;transition:opacity .5s ease}
+#resumo .kpi.main::before{background:radial-gradient(220px circle at var(--mx,28%) var(--my,-10%),rgba(255,255,255,.42),rgba(255,255,255,0) 62%)}
+#resumo .lit::before{opacity:1}
+@media(max-width:900px){
+ .top{isolation:isolate;border-radius:0 0 28px 28px;box-shadow:0 10px 30px rgba(120,10,14,.28),inset 0 1.5px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(0,0,0,.18)}
+ .top::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(420px 130px at 14% -30%,rgba(255,255,255,.34),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.10),transparent 45%)}
+}
+/* ===== animações fluidas ===== */
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.965)}to{opacity:1;transform:none}}
+.page.on>*{animation:pop .75s cubic-bezier(.2,.9,.25,1.06) both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes kin{from{opacity:0;transform:scale(.9) translateY(10px)}to{opacity:1;transform:none}}
+#kpis .kpi{animation:kin .7s cubic-bezier(.2,.9,.25,1.15) both}
+#kpis .kpi:nth-child(2){animation-delay:.08s}#kpis .kpi:nth-child(3){animation-delay:.16s}#kpis .kpi:nth-child(4){animation-delay:.24s}#kpis .kpi:nth-child(5){animation-delay:.32s}
+@keyframes barIn{from{transform:scaleX(0)}}
+.br .t i{transform-origin:left center;animation:barIn 1s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--i,0)*90ms + .15s)}
+@keyframes colIn{from{transform:scaleY(0)}}
+.dc .bw i,.mc .mb i{transform-origin:bottom;animation:colIn .9s cubic-bezier(.2,.9,.25,1.05) both;animation-delay:calc(var(--i,0)*28ms + .15s)}
+@keyframes slideR{from{opacity:0;transform:translateX(26px)}}
+@keyframes slideL{from{opacity:0;transform:translateX(-26px)}}
+.mlbl.sr{animation:slideR .5s cubic-bezier(.2,.9,.25,1.1)}.mlbl.sl{animation:slideL .5s cubic-bezier(.2,.9,.25,1.1)}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-8px)}}
+details[open]>:not(summary){animation:fadeDown .45s cubic-bezier(.2,.9,.25,1)}
+.btn,.chip,.refresh,.mbar button,.seg button,.more button,.pen,.x{transition:transform .4s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s,border-color .2s,box-shadow .3s}
+.btn:active,.chip:active,.refresh:active,.mbar button:active,.seg button:active,.pen:active,.x:active{transform:scale(.93)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body data-page="resumo">
@@ -575,8 +619,31 @@ function go(t){
   document.body.dataset.page=t;
   document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.t==t));
   document.querySelectorAll('main .page').forEach(x=>x.classList.toggle('on',x.id==t));
+  if(t==='resumo')for(const k in lastN)delete lastN[k];
   lensTo(t);window.scrollTo(0,0);render();
 }
+/* ---------- animações e brilho de vidro ---------- */
+const lastN={};
+function countUp(root){
+  root.querySelectorAll('[data-n]').forEach(el=>{
+    const to=+el.dataset.n,k=el.dataset.k,from=lastN[k]??0;lastN[k]=to;
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||from===to){el.textContent=brl(to);return}
+    const t0=performance.now(),dur=1000;el.textContent=brl(from);
+    const f=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,4);el.textContent=brl(from+(to-from)*e);if(p<1)requestAnimationFrame(f)};
+    requestAnimationFrame(f);
+  });
+}
+function slideMes(dir){document.querySelectorAll('.mlbl').forEach(e=>{e.classList.remove('sl','sr');void e.offsetWidth;e.classList.add(dir>0?'sr':'sl')})}
+document.querySelectorAll('.page').forEach(p=>[...p.children].forEach((c,i)=>c.style.setProperty('--i',Math.min(i,9))));
+let litEl=null;
+const apagaLuz=()=>{if(litEl){litEl.classList.remove('lit');litEl=null}};
+document.addEventListener('pointermove',e=>{
+  const g=e.target.closest&&e.target.closest('#resumo .kpi,#resumo .card,#resumo .mbar,#resumo .mais>summary');
+  if(g!==litEl){apagaLuz();if(g){litEl=g;g.classList.add('lit')}}
+  if(g){const r=g.getBoundingClientRect();g.style.setProperty('--mx',(e.clientX-r.left)+'px');g.style.setProperty('--my',(e.clientY-r.top)+'px')}
+},{passive:true});
+document.addEventListener('pointerup',()=>setTimeout(apagaLuz,380));
+document.addEventListener('pointercancel',apagaLuz);
 /* ---------- seletor de abas: lente de vidro líquido ---------- */
 const lensEl=$('#lens'),navEl=$('#nav'),MQ=window.matchMedia('(max-width:900px)'),REDUZ=window.matchMedia('(prefers-reduced-motion: reduce)');
 const L={x:0,v:0,tx:0,s:1,ts:1,raf:0};
@@ -630,7 +697,7 @@ window.addEventListener('resize',()=>lensTo(document.body.dataset.page,true));
 navEl.addEventListener('click',e=>{if(suprimirClique)return;const b=e.target.closest('button');if(b)go(b.dataset.t)});
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go)}
-  const m=e.target.closest('[data-mes]');if(m){mes=mesShift(mes,+m.dataset.mes);render()}
+  const m=e.target.closest('[data-mes]');if(m){mes=mesShift(mes,+m.dataset.mes);render();slideMes(+m.dataset.mes)}
 });
 
 /* ---------- desossa ---------- */
@@ -862,7 +929,7 @@ $('#lan').addEventListener('click',e=>{
 /* ---------- resumo do mês ---------- */
 function bars(items,fmt){
   const max=Math.max(...items.map(i=>i[1]),1);
-  return `<div class="bars">${items.map(i=>`<div class="br"><span class="nm" title="${esc(i[0])}">${esc(i[0])}</span><span class="t"><i style="width:${i[1]/max*100}%"></i></span><span class="v">${fmt(i[1])}</span></div>`).join('')}</div>`;
+  return `<div class="bars">${items.map((i,ix)=>`<div class="br"><span class="nm" title="${esc(i[0])}">${esc(i[0])}</span><span class="t"><i style="width:${i[1]/max*100}%;--i:${ix}"></i></span><span class="v">${fmt(i[1])}</span></div>`).join('')}</div>`;
 }
 function totais(m){const f=soma(inMes(S.vendas,m)),c=soma(inMes(S.compras,m)),g=soma(inMes(S.despesas,m));return{fat:f,comp:c,desp:g,gastos:c+g,lucro:f-c-g}}
 function renderResumo(){
@@ -871,17 +938,18 @@ function renderResumo(){
   $('#alerts').innerHTML=bkBanner()+(baixos.length?`<div class="note warn" style="margin:0 0 16px">⚠️ <b>${baixos.length} corte${baixos.length>1?'s':''} abaixo da meta de margem:</b> ${baixos.slice(0,6).map(c=>esc(c.nome)).join(', ')}${baixos.length>6?'…':''}. Veja na aba Cortes.</div>`:'')+(!temVenda?`<div class="note" style="margin:0 0 16px">Nenhuma venda lançada em ${mesLabel(mes)}. Use a aba <a href="#" data-go="lan" style="color:var(--red);font-weight:600">Vendas</a>.</div>`:'');
   const mg=t.fat>0?t.lucro/t.fat*100:NaN;
   $('#kpis').innerHTML=`
-   <div class="kpi main"><span>Faturamento</span><b>${brl(t.fat)}</b>${pr.fat>0?`<span class="s">${t.fat>=pr.fat?'▲':'▼'} ${pct(Math.abs(t.fat/pr.fat-1)*100)} vs mês anterior</span>`:''}</div>
-   <div class="kpi"><span>Gastos totais</span><b>${brl(t.gastos)}</b><span class="s">compras + despesas</span></div>
-   <div class="kpi ${t.lucro<0?'bad':'ok'}"><span>Lucro</span><b>${brl(t.lucro)}</b><span class="s">margem ${pct(mg)}</span></div>
-   <div class="kpi"><span>Compras</span><b>${brl(t.comp)}</b><span class="s">${t.fat>0?pct(t.comp/t.fat*100)+' do faturamento':'—'}</span></div>
-   <div class="kpi"><span>Despesas</span><b>${brl(t.desp)}</b><span class="s">${t.fat>0?pct(t.desp/t.fat*100)+' do faturamento':'—'}</span></div>`;
+   <div class="kpi main"><span>Faturamento</span><b data-n="${t.fat}" data-k="fat">${brl(t.fat)}</b>${pr.fat>0?`<span class="s">${t.fat>=pr.fat?'▲':'▼'} ${pct(Math.abs(t.fat/pr.fat-1)*100)} vs mês anterior</span>`:''}</div>
+   <div class="kpi"><span>Gastos totais</span><b data-n="${t.gastos}" data-k="gastos">${brl(t.gastos)}</b><span class="s">compras + despesas</span></div>
+   <div class="kpi ${t.lucro<0?'bad':'ok'}"><span>Lucro</span><b data-n="${t.lucro}" data-k="lucro">${brl(t.lucro)}</b><span class="s">margem ${pct(mg)}</span></div>
+   <div class="kpi"><span>Compras</span><b data-n="${t.comp}" data-k="comp">${brl(t.comp)}</b><span class="s">${t.fat>0?pct(t.comp/t.fat*100)+' do faturamento':'—'}</span></div>
+   <div class="kpi"><span>Despesas</span><b data-n="${t.desp}" data-k="desp">${brl(t.desp)}</b><span class="s">${t.fat>0?pct(t.desp/t.fat*100)+' do faturamento':'—'}</span></div>`;
+  countUp($('#kpis'));
   // vendas por dia
   const[y,mm]=mes.split('-').map(Number),nd=new Date(y,mm,0).getDate(),v=Array(nd).fill(0);
   inMes(S.vendas,mes).forEach(x=>{v[+x.d.slice(8,10)-1]+=x.valor});
   const max=Math.max(...v,1),dias=v.filter(n=>n>0).length,best=v.indexOf(Math.max(...v));
   $('#diasSub').textContent=dias?`${dias} dia${dias==1?'':'s'} com venda · média de ${brl(t.fat/dias)} por dia · melhor dia: ${p2(best+1)}/${p2(mm)} (${brl(v[best])})`:'Nenhuma venda lançada neste mês.';
-  $('#dias').innerHTML=dias?`<div class="days">${v.map((n,i)=>`<div class="dc" title="Dia ${i+1}: ${brl(n)}"><div class="bw"><i class="${n?'':'z'}" style="height:${n/max*100}%"></i></div><span>${i==0||(i+1)%5==0?i+1:''}</span></div>`).join('')}</div>`:empty('📈','Lance a venda do dia para ver o gráfico.');
+  $('#dias').innerHTML=dias?`<div class="days">${v.map((n,i)=>`<div class="dc" title="Dia ${i+1}: ${brl(n)}"><div class="bw"><i class="${n?'':'z'}" style="height:${n/max*100}%;--i:${i}"></i></div><span>${i==0||(i+1)%5==0?i+1:''}</span></div>`).join('')}</div>`:empty('📈','Lance a venda do dia para ver o gráfico.');
   const dc={};inMes(S.despesas,mes).forEach(x=>dc[x.cat]=(dc[x.cat]||0)+x.valor);
   const dl=Object.entries(dc).sort((a,b)=>b[1]-a[1]);
   $('#despCat').innerHTML=dl.length?bars(dl,brl):empty('🧾','Nenhuma despesa lançada.');
@@ -905,7 +973,7 @@ function renderMeses(){
   document.querySelectorAll('#mmChips .chip').forEach(c=>c.style.cssText=+c.dataset.n==mmN?'border-color:var(--red);color:var(--red);font-weight:700':'');
   const ativos=d.filter(x=>x.fat>0||x.gastos>0);
   if(!ativos.length){$('#mm_chart').innerHTML=empty('📅','Lance vendas, compras e despesas para comparar os meses.');$('#mm_tbl').innerHTML='';return}
-  $('#mm_chart').innerHTML=`<div class="mlg"><span><i style="background:var(--red)"></i>Faturamento</span><span><i style="background:#a89b95"></i>Gastos</span></div><div class="mm">${d.map(x=>`<div class="mc ${x.m==mes?'cur':''}" title="${mesLabel(x.m)}: faturou ${brl(x.fat)}, gastou ${brl(x.gastos)}"><div class="mb"><i class="f" style="height:${x.fat/max*100}%"></i><i class="g" style="height:${x.gastos/max*100}%"></i></div><span>${lab(x.m)}</span></div>`).join('')}</div>`;
+  $('#mm_chart').innerHTML=`<div class="mlg"><span><i style="background:var(--red)"></i>Faturamento</span><span><i style="background:#a89b95"></i>Gastos</span></div><div class="mm">${d.map((x,ix)=>`<div class="mc ${x.m==mes?'cur':''}" title="${mesLabel(x.m)}: faturou ${brl(x.fat)}, gastou ${brl(x.gastos)}"><div class="mb"><i class="f" style="height:${x.fat/max*100}%;--i:${ix}"></i><i class="g" style="height:${x.gastos/max*100}%;--i:${ix}"></i></div><span>${lab(x.m)}</span></div>`).join('')}</div>`;
   const melhor=ativos.filter(x=>x.fat>0).sort((a,b)=>b.lucro-a.lucro)[0];
   $('#mm_tbl').innerHTML=`<table><thead><tr><th>Mês</th><th class="n">Faturamento</th><th class="n">Compras</th><th class="n">Despesas</th><th class="n">Lucro</th><th class="n">Margem</th><th class="n">Lucro vs mês anterior</th></tr></thead><tbody>${d.slice().reverse().map((x,i,arr)=>{
     const idx=d.length-1-i,ant=idx>0?d[idx-1]:null,vazio=!(x.fat>0||x.gastos>0);
