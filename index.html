@@ -197,15 +197,15 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
  nav button:hover{background:rgba(35,29,27,.05);color:var(--ink)}
  nav{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
  nav button{position:relative;z-index:1;background:transparent!important;transition:color .25s}
- nav button.on,nav button.hl{color:var(--red);font-weight:700}
+ nav button.on,nav button.hl{color:#fff;font-weight:700}
  nav.dragging button.on:not(.hl){color:#6f635e}
  .lens{display:block;position:absolute;left:0;top:0;border-radius:24px;pointer-events:none;z-index:0;transform-origin:50% 50%;will-change:transform;
   transition:opacity .3s,background .35s,box-shadow .35s;
-  background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.58) 55%,rgba(255,226,226,.55));
-  box-shadow:inset 0 1px 1px rgba(255,255,255,1),inset 0 -2px 5px rgba(179,23,28,.12),0 3px 12px rgba(35,29,27,.17),0 0 0 .5px rgba(255,255,255,.8);
+  background:linear-gradient(180deg,rgba(222,52,58,.96),rgba(179,23,28,.94) 60%,rgba(142,18,22,.96));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -2px 5px rgba(80,5,8,.30),0 4px 14px rgba(179,23,28,.38),0 0 0 .5px rgba(255,255,255,.25);
   -webkit-backdrop-filter:blur(8px) saturate(1.8);backdrop-filter:blur(8px) saturate(1.8)}
- .lens.press{background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.28) 55%,rgba(255,196,196,.42));
-  box-shadow:inset 0 1.5px 2px rgba(255,255,255,1),inset 0 -4px 10px rgba(179,23,28,.20),0 12px 30px rgba(179,23,28,.30),0 0 0 .5px rgba(255,255,255,.95)}
+ .lens.press{background:linear-gradient(180deg,rgba(236,76,82,.86),rgba(196,34,40,.80) 60%,rgba(160,24,28,.86));
+  box-shadow:inset 0 1.5px 2px rgba(255,255,255,.7),inset 0 -4px 10px rgba(80,5,8,.28),0 14px 32px rgba(179,23,28,.46),0 0 0 .5px rgba(255,255,255,.4)}
  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){aside{background:rgba(255,255,255,.96)}}
  #toast{bottom:104px}
  main{padding:20px 14px 120px}.two{grid-template-columns:1fr}.ph h1{font-size:22px}
