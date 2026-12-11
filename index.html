@@ -190,8 +190,14 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
  aside{position:fixed!important;top:auto!important;bottom:0;left:0;right:0;width:100%;height:auto;transform:translateZ(0);will-change:transform;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:30;box-shadow:0 -4px 20px #0003}
  .brand,.side-foot{display:none}
  nav{flex-direction:row;gap:2px}nav button{flex-direction:column;gap:1px;font-size:10.5px;padding:7px 2px;justify-content:center;align-items:center;text-align:center}
- #toast{bottom:84px}
- main{padding:20px 14px 100px}.two{grid-template-columns:1fr}.ph h1{font-size:22px}
+ aside{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:auto!important;padding:6px!important;border-radius:28px;background:rgba(255,255,255,.74);color:var(--ink);border:1px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:0 10px 32px rgba(35,29,27,.22),0 2px 6px rgba(35,29,27,.10)}
+ nav{gap:4px}
+ nav button{color:#6f635e;border-radius:22px;padding:8px 2px 7px}
+ nav button:hover{background:rgba(35,29,27,.05);color:var(--ink)}
+ nav button.on{background:rgba(179,23,28,.13);color:var(--red);font-weight:700}
+ @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){aside{background:rgba(255,255,255,.96)}}
+ #toast{bottom:104px}
+ main{padding:20px 14px 120px}.two{grid-template-columns:1fr}.ph h1{font-size:22px}
  .br{grid-template-columns:90px 1fr 84px}
  .card{padding:18px 16px}
 }
