@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gestão de Açougue</title>
 <style>
 :root{--bg:#f4f1ee;--card:#fff;--ink:#231d1b;--mut:#7b6f6a;--line:#e8e0db;--red:#b3171c;--red2:#8e1216;--redbg:#fbeaea;
@@ -87,9 +87,9 @@ dialog::backdrop{background:#150f0e99}
 dialog h2{margin:0 0 4px;font-size:18px}
 #toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);background:#231d1b;color:#fff;padding:12px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:50;font-weight:500;max-width:90vw}
 #toast.show{opacity:1;transform:translate(-50%,0)}#toast.ok{background:var(--ok)}
-@media(max-width:860px){
+@media(max-width:900px){
  .app{grid-template-columns:1fr}
- aside{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:30;box-shadow:0 -4px 20px #0003}
+ aside{position:fixed!important;top:auto!important;bottom:0;left:0;right:0;width:100%;height:auto;transform:translateZ(0);will-change:transform;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:30;box-shadow:0 -4px 20px #0003}
  .brand,.side-foot{display:none}
  nav{flex-direction:row;gap:2px}nav button{flex-direction:column;gap:1px;font-size:11px;padding:7px 2px;justify-content:center;align-items:center;text-align:center}
  #toast{bottom:84px}
