@@ -2,13 +2,19 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Açougue">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#b3171c">
 <title>Gestão de Açougue</title>
 <style>
 :root{--bg:#f4f1ee;--card:#fff;--ink:#231d1b;--mut:#7b6f6a;--line:#e8e0db;--red:#b3171c;--red2:#8e1216;--redbg:#fbeaea;
 --ok:#177a46;--okbg:#e1f4e8;--warn:#a85f00;--warnbg:#fdf0d9;--bad:#b3261e;--badbg:#fbe0dd;--side:#1f1a19;--r:14px;
 --sh:0 1px 2px rgba(35,29,27,.06),0 6px 18px rgba(35,29,27,.05)}
-*{box-sizing:border-box}
+*{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
 body{margin:0;font:15px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
 .app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
 aside{background:var(--side);color:#e9dfdb;padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
@@ -21,6 +27,9 @@ nav button:hover{background:#2e2624;color:#fff}
 nav button.on{background:var(--red);color:#fff;font-weight:600}
 .side-foot{margin-top:auto;font-size:12px;color:#8d807b;padding:10px}
 main{padding:30px 34px 70px;max-width:1120px;width:100%}
+.topbar{display:flex;justify-content:flex-end;margin:-8px 0 8px}
+.refresh{background:#fff;border:1.5px solid var(--line);color:var(--mut);border-radius:99px;height:34px;padding:0 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.refresh:active{background:var(--redbg);color:var(--red)}
 .page{display:none}.page.on{display:block;animation:in .18s ease}
 @keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .ph{margin-bottom:20px}.ph h1{font-size:26px;margin:0;letter-spacing:-.3px}.ph p{margin:4px 0 0;color:var(--mut)}
@@ -33,7 +42,7 @@ main{padding:30px 34px 70px;max-width:1120px;width:100%}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 label{display:block;font-size:12.5px;font-weight:600;color:#5a4f4a;margin-bottom:5px}
 label small{font-weight:400;color:var(--mut)}
-input,select{width:100%;height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink);transition:.15s}
+input,select{width:100%;height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink);font-size:16px;transition:.15s}
 input:hover,select:hover{border-color:#d6c9c3}
 input:focus,select:focus{outline:0;border-color:var(--red);box-shadow:0 0 0 3px #b3171c22}
 .inp{position:relative}.inp .u{position:absolute;top:50%;transform:translateY(-50%);color:var(--mut);font-size:13px;pointer-events:none}
@@ -118,6 +127,7 @@ dialog h2{margin:0 0 4px;font-size:18px}
 </aside>
 
 <main>
+<div class="topbar"><button class="refresh" id="btnRef" type="button">↻ Atualizar app</button></div>
 <!-- ================= RESUMO ================= -->
 <section id="resumo" class="page on">
   <div class="ph"><h1>Resumo</h1><p>Como o negócio está indo, com base nas desossas, vendas e perdas lançadas.</p></div>
@@ -207,7 +217,7 @@ dialog h2{margin:0 0 4px;font-size:18px}
   <div class="ph"><h1>Calculadora de preço</h1><p>Custo real = custo ÷ rendimento ÷ (1 − quebra). Preço = custo real × markup.</p></div>
   <div class="card">
     <div class="grid">
-      <div><label>Custo de compra <select id="c_un" style="width:auto;height:24px;padding:0 4px;font-size:12px;margin-left:4px"><option value="kg">R$/kg</option><option value="@">R$/@ (15 kg)</option></select></label><input id="c_custo" inputmode="decimal" value="30"></div>
+      <div><label>Custo de compra <select id="c_un" style="width:auto;height:30px;padding:0 6px;margin-left:4px"><option value="kg">R$/kg</option><option value="@">R$/@ (15 kg)</option></select></label><input id="c_custo" inputmode="decimal" value="30"></div>
       <div><label>Rendimento da peça <small>(% de carne limpa)</small></label><div class="inp pr"><input id="c_rend" inputmode="decimal" value="100"><span class="u r">%</span></div></div>
       <div><label>Quebra no balcão <small>(vencimento, sobras)</small></label><div class="inp pr"><input id="c_quebra" inputmode="decimal" value="0"><span class="u r">%</span></div></div>
       <div><label>Despesas variáveis <small>(impostos, cartão)</small></label><div class="inp pr"><input id="c_dv" inputmode="decimal"><span class="u r">%</span></div></div>
@@ -280,6 +290,8 @@ const pct=n=>isFinite(n)?(n.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const dt=d=>new Date(d).toLocaleDateString('pt-BR');
+$('#btnRef').onclick=()=>{$('#btnRef').textContent='Atualizando…';location.replace(location.pathname+'?v='+Date.now())};
+(function(){try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle='#b3171c';x.fillRect(0,0,180,180);x.font='110px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🥩',90,98);const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.appendChild(l)}catch(e){}})();
 let toastT;
 function toast(t,ok){const e=$('#toast');e.textContent=t;e.className='show'+(ok?' ok':'');clearTimeout(toastT);toastT=setTimeout(()=>e.className='',3200)}
 
