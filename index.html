@@ -41,7 +41,10 @@ main{padding:30px 34px 70px;max-width:1120px;width:100%;min-width:0}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-30px -34px 24px;padding:14px 34px;background:rgba(244,241,238,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top .tl{display:flex;align-items:center;gap:12px;min-width:0}
 .top .tl i{font-style:normal;display:none;place-items:center;width:40px;height:40px;border-radius:12px;background:#fff2;font-size:22px;flex:none}
+.hbtns{display:contents}
 .top .tl b{display:block;font-size:19px;line-height:1.2;letter-spacing:-.2px}
+.top .tl>div{min-width:0}
+.top .tl b,.top .tl small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .tl small{display:block;color:var(--mut);font-size:13px}.top .tl small::first-letter{text-transform:uppercase}
 .top .mob{display:none}
 .refresh{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1.5px solid var(--line);color:var(--ink);border-radius:99px;height:40px;padding:0 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;flex:none;box-shadow:0 1px 2px #0001}
@@ -183,9 +186,9 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
 @media(max-width:900px){
  .top{margin:-20px -14px 18px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;background:linear-gradient(135deg,var(--red),var(--red2));border-bottom:0;color:#fff;box-shadow:0 2px 12px #0003}
  .top .tl i{display:grid}.top .mob{display:inline}.top .dsk{display:none}.top .tl small{color:#ffd9da}
- .top{flex-wrap:wrap}.top .tl{order:1;flex:1}.refresh{order:2}#btnMore{display:inline-flex}nav .sec,nav .sep{display:none}.top{gap:8px}.top .mbar{order:3;flex:0 0 100%}.top .mbar .mlbl{min-width:0}
+ .top{flex-wrap:wrap}.top .tl{order:1;flex:1;min-width:0}.hbtns{order:2;display:flex;flex-direction:column;gap:5px;flex:none}.hbtns .refresh{width:38px;height:31px;padding:0;justify-content:center}.hbtns .refresh .ri{font-size:17px}#btnMore{display:inline-flex}nav .sec,nav .sep{display:none}.top{gap:8px}.top .mbar{order:3;flex:0 0 100%}.top .mbar .mlbl{min-width:0}
  .top .mbar button{background:#fff2;border-color:#fff4;color:#fff;width:42px;height:38px}.top .mbar .mlbl{color:#fff;font-size:17px}
- .refresh{background:#fff2;border-color:#fff4;color:#fff;padding:0 12px;box-shadow:none}.refresh:hover{color:#fff;border-color:#fff8}.refresh:active{background:#fff4}
+ .refresh{background:#fff2;border-color:#fff4;color:#fff;box-shadow:none}.refresh:hover{color:#fff;border-color:#fff8}.refresh:active{background:#fff4}
  .refresh .rt{display:none}
  .app{grid-template-columns:minmax(0,1fr)}
  aside{position:fixed!important;top:auto!important;bottom:0;left:0;right:0;width:100%;height:auto;transform:translateZ(0);will-change:transform;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:30;box-shadow:0 -4px 20px #0003}
@@ -240,8 +243,10 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
 <header class="top">
   <div class="tl"><i id="hIco">🥩</i><div><b><span class="mob" id="hNome">Açougue</span><span class="dsk" id="sauda">Olá</span></b><small id="hData"></small></div></div>
   <div class="mbar"><button data-mes="-1" aria-label="Mês anterior">‹</button><span class="mlbl"></span><button data-mes="1" aria-label="Próximo mês">›</button></div>
-  <button class="refresh" id="btnRef" type="button" aria-label="Atualizar app"><span class="ri">↻</span><span class="rt">Atualizar app</span></button>
-  <button class="refresh" id="btnMore" type="button" aria-label="Mais opções" aria-expanded="false"><span class="ri">⋮</span></button>
+  <div class="hbtns">
+    <button class="refresh" id="btnRef" type="button" aria-label="Atualizar app"><span class="ri">↻</span><span class="rt">Atualizar app</span></button>
+    <button class="refresh" id="btnMore" type="button" aria-label="Mais opções" aria-expanded="false"><span class="ri">⋮</span></button>
+  </div>
   <div class="more" id="moreMenu"><button data-t="tab"><span>🏷️</span>Tabela de preços</button><button data-t="cfg"><span>⚙️</span>Ajustes</button></div>
 </header>
 
@@ -491,10 +496,18 @@ $('#t_share').onclick=async()=>{
   try{if(navigator.share){await navigator.share({title:'Tabela de preços',text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
   copiar(t);
 };
+function fitNome(){
+  const el=$('#hNome');if(!el)return;const b=el.parentElement;b.style.fontSize='';
+  if(!b.offsetWidth||getComputedStyle(el).display==='none')return;   // no computador o cabeçalho mostra a saudação
+  let f=parseFloat(getComputedStyle(b).fontSize);
+  while(b.scrollWidth>b.clientWidth+0.5&&f>11){f-=0.5;b.style.fontSize=f+'px'}
+}
+window.addEventListener('resize',fitNome);
 function applyBrand(){
   const nome=(S.empresa.nome||'').trim()||'Açougue',logo=S.empresa.logo;
   ['brandIco','hIco'].forEach(id=>{const e=$('#'+id);e.classList.toggle('has-logo',!!logo);e.innerHTML=logo?`<img src="${logo}" alt="">`:'🥩'});
   $('#brandNome').textContent=nome;$('#hNome').textContent=nome;document.title=nome;
+  fitNome();
   const p=$('#logoPrev');p.classList.toggle('has',!!logo);p.innerHTML=logo?`<img src="${logo}" alt="Logo">`:'🥩';
   if($('#emp_nome')!==document.activeElement)$('#emp_nome').value=S.empresa.nome||'';
   setIcon(logo);
@@ -962,7 +975,7 @@ function render(){
 }
 ['v_d','cp_d','g_d'].forEach(i=>$('#'+i).value=hojeStr());
 applyBrand();drawNovo();fillCfg();resetDes();render();
-lensTo(document.body.dataset.page||'resumo',true);setTimeout(()=>lensTo(document.body.dataset.page,true),150);
+fitNome();lensTo(document.body.dataset.page||'resumo',true);setTimeout(()=>lensTo(document.body.dataset.page,true),150);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
