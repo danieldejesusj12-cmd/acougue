@@ -188,6 +188,7 @@ dialog h2{margin:0 0 4px;font-size:18px}
     </div>
     <div class="acts"><button class="btn" id="pe_add" type="button">Criar peça emendada</button></div>
     <div id="pe_msg" class="msg bad"></div>
+    <div id="pe_list" style="margin-top:12px"></div>
   </div>
   <div class="card"><h2>Carnes cadastradas</h2><p class="sub">Alterar o nome ou o preço aqui vale para a Desossa e o Estoque.</p><div class="tbl" id="cadTbl"></div></div>
 </section>
@@ -290,6 +291,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console
 const markup=(dv,df,ml)=>{const d=100-(dv+df+ml);return d>0?100/d:NaN};
 const margemLiq=(p,c,dv,df)=>p>0?(p-c-p*(dv+df)/100)/p*100:NaN;
 const pv=c=>{if(c.partes){const v=c.partes.map(p=>{const x=S.cortes.find(k=>k.id==p.id);return x&&x.preco>0?x.preco:0}).filter(n=>n>0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}return c.preco||0};
+const pecaDe=c=>S.cortes.find(x=>x.partes&&x.partes.some(p=>p.id==c.id));
 const descPartes=c=>c.partes.map(p=>{const x=S.cortes.find(k=>k.id==p.id);return x?esc(x.nome):'?'}).join(' + ');
 const mkf=m=>isFinite(m)?m.toFixed(3).replace('.',',')+'×':'—';
 const empty=(i,t)=>`<div class="empty"><b>${i}</b>${t}</div>`;
@@ -341,7 +343,8 @@ let pesos={};
 function renderDesRows(){
   const box=$('#d_rows'),foco=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.w:null;
   if(!S.cortes.length){box.innerHTML=empty('🥩','Nenhum corte cadastrado ainda.')+'<div class="acts" style="justify-content:center;margin-top:0"><button class="btn" type="button" data-go="cad">Cadastrar as carnes</button></div>';return}
-  box.innerHTML=S.cortes.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<div class="row cw" data-id="${c.id}"><div class="cn"><b>${esc(c.nome)}</b><small>${pv(c)>0?brl(pv(c))+'/kg'+(c.partes?' (média estimada) · peça emendada':''):'<span style="color:var(--bad)">sem preço cadastrado</span>'}</small></div><div class="inp pr"><input class="k" data-w="${c.id}" inputmode="decimal" placeholder="0" value="${esc(pesos[c.id]??'')}"><span class="u r">kg</span></div></div>`).join('');
+  const emPeca=new Set(S.cortes.filter(c=>c.partes).flatMap(c=>c.partes.map(p=>p.id)));
+  box.innerHTML=S.cortes.filter(c=>!emPeca.has(c.id)).sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<div class="row cw" data-id="${c.id}"><div class="cn"><b>${esc(c.nome)}</b><small>${pv(c)>0?brl(pv(c))+'/kg'+(c.partes?' (média estimada) · peça emendada':''):'<span style="color:var(--bad)">sem preço cadastrado</span>'}</small></div><div class="inp pr"><input class="k" data-w="${c.id}" inputmode="decimal" placeholder="0" value="${esc(pesos[c.id]??'')}"><span class="u r">kg</span></div></div>`).join('');
   if(foco){const el=box.querySelector(`[data-w="${foco}"]`);if(el)el.focus()}
 }
 function resetDes(){['d_nome','d_forn','d_peso','d_preco','d_perda'].forEach(i=>$('#'+i).value='');$('#d_extra').value='0';pesos={};renderDesRows();calcDes()}
@@ -472,12 +475,20 @@ $('#m_ok').onclick=()=>{
   save();$('#dlg').close();render();toast(tipo=='venda'?'Venda lançada ✓':'Perda registrada',tipo=='venda');
 };
 function renderCad(){
-  const box=$('#cadTbl');
+  const box=$('#cadTbl');renderPE();
   fillPE();
   if(!S.cortes.length){box.innerHTML=empty('🥩','Nenhum corte cadastrado. Cadastre acima ou carregue uma lista pronta.');return}
   fillPE();
-  box.innerHTML=`<table><thead><tr><th>Corte</th><th class="n">Preço de venda</th><th class="n">Em estoque</th><th></th></tr></thead><tbody>${S.cortes.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<tr><td><input data-cn="${c.id}" value="${esc(c.nome)}" style="height:38px;min-width:150px">${c.partes?`<small style="color:var(--mut);display:block;margin-top:3px">peça emendada: ${descPartes(c)}</small>`:''}</td><td class="n">${c.partes?(pv(c)>0?brl(pv(c))+' <small style="color:var(--mut)">média</small>':'<small style="color:var(--mut)">defina os preços dos cortes</small>'):`<div class="inp pl" style="width:130px;margin-left:auto"><span class="u l">R$</span><input data-cp="${c.id}" value="${c.preco||''}" inputmode="decimal" placeholder="0,00" style="height:38px;text-align:right"></div>`}</td><td class="n">${kgf(c.est)}</td><td class="n"><button class="x" data-cdel="${c.id}" title="Excluir">🗑</button></td></tr>`).join('')}</tbody></table>`;
+  box.innerHTML=`<table><thead><tr><th>Corte</th><th class="n">Preço de venda</th><th class="n">Em estoque</th><th></th></tr></thead><tbody>${S.cortes.filter(c=>!c.partes).sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<tr><td><input data-cn="${c.id}" value="${esc(c.nome)}" style="height:38px;min-width:150px">${pecaDe(c)?`<small style="color:var(--mut);display:block;margin-top:3px">na desossa entra junto: ${esc(pecaDe(c).nome)}</small>`:''}</td><td class="n"><div class="inp pl" style="width:130px;margin-left:auto"><span class="u l">R$</span><input data-cp="${c.id}" value="${c.preco||''}" inputmode="decimal" placeholder="0,00" style="height:38px;text-align:right"></div></td><td class="n">${kgf(c.est)}</td><td class="n"><button class="x" data-cdel="${c.id}" title="Excluir">🗑</button></td></tr>`).join('')}</tbody></table>`;
 }
+function renderPE(){
+  const l=S.cortes.filter(c=>c.partes);
+  $('#pe_list').innerHTML=l.length?`<table><tbody>${l.map(c=>`<tr><td><b>${esc(c.nome)}</b><br><small style="color:var(--mut)">entra junto na Desossa · preço médio ${pv(c)>0?brl(pv(c))+'/kg':'—'} · estoque ${kgf(c.est)}</small></td><td class="n"><button class="x" data-pdel="${c.id}" title="Excluir peça emendada">🗑</button></td></tr>`).join('')}</tbody></table>`:'';
+}
+$('#pe_list').addEventListener('click',e=>{
+  const id=e.target.dataset.pdel;if(!id)return;const c=S.cortes.find(x=>x.id==id);
+  if(confirm(`Excluir a peça emendada "${c.nome}"? Os cortes separados continuam cadastrados.${c.est>0?' Ela tem '+kgf(c.est)+' em estoque, que será perdido.':''}`)){S.cortes=S.cortes.filter(x=>x!=c);delete pesos[id];save();render()}
+});
 function fillPE(){
   const op=S.cortes.filter(c=>!c.partes).slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');
   ['pe_a','pe_b'].forEach((id,i)=>{const el=$('#'+id),v=el.value;el.innerHTML=op;if(v&&el.querySelector(`[value="${v}"]`))el.value=v;else if(i==1&&el.options.length>1)el.selectedIndex=1});
