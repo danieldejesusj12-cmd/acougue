@@ -96,6 +96,8 @@ tfoot td{border-bottom:0;border-top:2px solid var(--line);font-weight:700}
 .msg{font-size:13.5px;margin-top:10px;font-weight:500}.msg.bad{color:var(--bad)}.msg.warn{color:var(--warn)}
 .row.cw{display:grid;grid-template-columns:1fr 160px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .row.cw.hd{border-bottom:0;padding:0 0 4px;font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.grp{font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:14px 0 4px;border-bottom:2px solid var(--line)}
+.grp:first-child{padding-top:2px}
 .cn b{display:block}.cn small{color:var(--mut)}
 .x{border:0;background:none;color:#b9aaa4;cursor:pointer;font-size:17px;height:38px;min-width:34px;border-radius:8px}.x:hover{background:var(--badbg);color:var(--bad)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
@@ -288,6 +290,8 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
     <div class="acts" style="margin-top:10px">
       <input id="n_nome" placeholder="Nome do corte (ex.: Picanha)" style="max-width:300px">
       <div class="inp pl" style="width:170px"><span class="u l">R$</span><input id="n_preco" placeholder="preço/kg" inputmode="decimal"></div>
+      <select id="n_q" style="width:150px" aria-label="Quarto"><option value="">Quarto…</option><option value="T">Traseiro</option><option value="D">Dianteiro</option></select>
+      <select id="n_c" style="width:120px" aria-label="Qualidade"><option value="">1ª ou 2ª…</option><option value="1">1ª</option><option value="2">2ª</option></select>
       <button class="btn" id="n_add" type="button">Cadastrar</button>
     </div>
     <div class="chips" style="margin:16px 0 0"><span class="sub" style="margin:7px 4px 0 0">Ou carregue uma lista (você ajusta os preços depois):</span>
@@ -304,7 +308,9 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
     <div id="pe_msg" class="msg bad"></div>
     <div id="pe_list" style="margin-top:12px"></div>
   </div>
-  <div class="card"><h2>Carnes cadastradas</h2><p class="sub">Margem líquida = (preço − custo − despesas variáveis e fixas dos Ajustes) ÷ preço.</p><div class="tbl" id="cadTbl"></div></div>
+  <div class="card"><h2>Carnes cadastradas</h2><p class="sub">Margem líquida = (preço − custo − despesas variáveis e fixas dos Ajustes) ÷ preço.</p>
+    <div class="chips" id="cadFiltro" style="margin-bottom:10px"><button class="chip" data-f="" type="button">Todos</button><button class="chip" data-f="T" type="button">Traseiro</button><button class="chip" data-f="D" type="button">Dianteiro</button><button class="chip" data-f="1" type="button">1ª</button><button class="chip" data-f="2" type="button">2ª</button></div>
+    <div class="tbl" id="cadTbl"></div></div>
 </section>
 
 <!-- ================= CALCULADORA ================= -->
@@ -411,6 +417,15 @@ let mes=hojeStr().slice(0,7);
 const markup=(dv,df,ml)=>{const d=100-(dv+df+ml);return d>0?100/d:NaN};
 const margemLiq=(p,c,dv,df)=>p>0?(p-c-p*(dv+df)/100)/p*100:NaN;
 const pv=c=>{if(c.partes){const v=c.partes.map(p=>{const x=S.cortes.find(k=>k.id==p.id);return x&&x.preco>0?x.preco:0}).filter(n=>n>0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}return c.preco||0};
+const QN={T:'Traseiro',D:'Dianteiro'};
+function qInfo(c){
+  if(c.partes){const ps=c.partes.map(p=>S.cortes.find(k=>k.id==p.id)).filter(Boolean),q=[...new Set(ps.map(p=>p.quarto||''))],ca=[...new Set(ps.map(p=>p.cat||''))];
+    return{q:q.length==1?q[0]:'',c:ca.length==1?ca[0]:(ca.filter(Boolean).length?'M':'')}}
+  return{q:c.quarto||'',c:c.cat||''}
+}
+const catL=v=>v=='1'?'1ª':v=='2'?'2ª':v=='M'?'1ª e 2ª':'';
+const qTag=c=>{const i=qInfo(c),t=[QN[i.q],catL(i.c)].filter(Boolean).join(' · ');return t?`<span class="tag mut" style="margin-left:6px;font-weight:600">${t}</span>`:''};
+const optSel=(v,cur)=>`value="${v}"${v==cur?' selected':''}`;
 const pecaDe=c=>S.cortes.find(x=>x.partes&&x.partes.some(p=>p.id==c.id));
 const mkf=m=>isFinite(m)?m.toFixed(3).replace('.',',')+'×':'—';
 const empty=(i,t)=>`<div class="empty"><b>${i}</b>${t}</div>`;
@@ -472,7 +487,10 @@ function renderDesRows(){
   const box=$('#d_rows'),foco=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.w:null;
   if(!S.cortes.length){box.innerHTML=empty('🥩','Nenhum corte cadastrado ainda.')+'<div class="acts" style="justify-content:center;margin-top:0"><button class="btn" type="button" data-go="cad">Cadastrar as carnes</button></div>';return}
   const emPeca=new Set(S.cortes.filter(c=>c.partes).flatMap(c=>c.partes.map(p=>p.id)));
-  box.innerHTML=S.cortes.filter(c=>!emPeca.has(c.id)).sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<div class="row cw" data-id="${c.id}"><div class="cn"><b>${esc(c.nome)}</b><small>${pv(c)>0?brl(pv(c))+'/kg'+(c.partes?' (média estimada) · peça emendada':''):'<span style="color:var(--bad)">sem preço cadastrado</span>'}</small></div><div class="inp pr"><input class="k" data-w="${c.id}" inputmode="decimal" placeholder="0" value="${esc(pesos[c.id]??'')}"><span class="u r">kg</span></div></div>`).join('');
+  const itens=S.cortes.filter(c=>!emPeca.has(c.id)),ord={T:0,D:1,'':2},anyQ=itens.some(c=>qInfo(c).q);
+  itens.sort((a,b)=>(ord[qInfo(a).q]-ord[qInfo(b).q])||a.nome.localeCompare(b.nome));
+  let ult=null;
+  box.innerHTML=itens.map(c=>{const g=qInfo(c).q,cab=anyQ&&g!==ult?`<div class="grp">${QN[g]||'Sem classificação'}</div>`:'';ult=g;return cab+`<div class="row cw" data-id="${c.id}"><div class="cn"><b>${esc(c.nome)}${qTag(c)}</b><small>${pv(c)>0?brl(pv(c))+'/kg'+(c.partes?' (média estimada) · peça emendada':''):'<span style="color:var(--bad)">sem preço cadastrado</span>'}</small></div><div class="inp pr"><input class="k" data-w="${c.id}" inputmode="decimal" placeholder="0" value="${esc(pesos[c.id]??'')}"><span class="u r">kg</span></div></div>`}).join('');
   if(foco){const el=box.querySelector(`[data-w="${foco}"]`);if(el)el.focus()}
 }
 function resetDes(){['d_nome','d_forn','d_peso','d_preco','d_perda'].forEach(i=>$('#'+i).value='');$('#d_extra').value='0';pesos={};renderDesRows();calcDes()}
@@ -516,7 +534,7 @@ function calcDes(){
   out.cortes=cortes;
   const linhas=cortes.map(r=>{
     const m=r.ref>0?margemLiq(r.ref,r.custo,dv,df):NaN,cls=!isFinite(m)?'':m>=ml?'ok':m>=0?'warn':'bad';
-    return `<tr><td><b>${esc(r.nome||'(sem nome)')}</b></td><td class="n">${kgf(r.kg)}</td><td class="n">${pct(r.kg/peso*100)}</td><td class="n">${brl(r.custo)}</td><td class="n">${brl(r.custo*r.kg)}</td>
+    return `<tr><td><b>${esc(r.nome||'(sem nome)')}</b>${qTag(S.cortes.find(k=>k.id==r.id))}</td><td class="n">${kgf(r.kg)}</td><td class="n">${pct(r.kg/peso*100)}</td><td class="n">${brl(r.custo)}</td><td class="n">${brl(r.custo*r.kg)}</td>
      <td class="n"><b style="font-size:15px">${isFinite(r.sug)?brl(r.sug):'—'}</b></td><td class="n">${r.ref>0?brl(r.ref):'—'}</td>
      <td class="n">${isFinite(m)?`<span class="tag ${cls}">${pct(m)}</span>`:'—'}</td></tr>`}).join('');
   let hoje='';
@@ -524,8 +542,17 @@ function calcDes(){
     hoje=`<div class="note ${cls}">Vendendo tudo aos <b>seus preços de hoje</b>: faturamento ${brl(fatHoje)}, lucro líquido <b>${brl(luc)}</b> (margem ${pct(mg)}${mg<ml?`, abaixo da meta de ${pct(ml)}`:''}). O preço do açougue é uma média: o corte nobre sustenta os baratos.</div>`}
   tbl.innerHTML=`<table><thead><tr><th>Corte</th><th class="n">Peso</th><th class="n">% da carcaça</th><th class="n">Custo/kg</th><th class="n">Valor do corte</th><th class="n">Preço sugerido/kg</th><th class="n">Preço hoje</th><th class="n">Margem hoje</th></tr></thead>
    <tbody>${linhas}</tbody><tfoot><tr><td>Total</td><td class="n">${kgf(kgCortes)}</td><td class="n">${pct(kgCortes/peso*100)}</td><td></td><td class="n">${brl(somaCusto)}</td><td></td><td></td><td></td></tr></tfoot></table>
-   <p class="sub" style="margin-top:10px">Sugerido = custo × markup (${mkf(mk)}), com despesas de ${pct(dv+df)} e lucro de ${pct(ml)} dos Ajustes. Vendendo tudo ao sugerido: faturamento ${isFinite(somaFat)?brl(somaFat):'—'}${isFinite(somaFat)?`, lucro líquido ${brl(somaFat-somaCusto-somaFat*(dv+df)/100)}`:''}.</p>${hoje}`;
+   <p class="sub" style="margin-top:10px">Sugerido = custo × markup (${mkf(mk)}), com despesas de ${pct(dv+df)} e lucro de ${pct(ml)} dos Ajustes. Vendendo tudo ao sugerido: faturamento ${isFinite(somaFat)?brl(somaFat):'—'}${isFinite(somaFat)?`, lucro líquido ${brl(somaFat-somaCusto-somaFat*(dv+df)/100)}`:''}.</p>${hoje}${resumoQuarto(cortes,kgCortes)}`;
   return out;
+}
+function resumoQuarto(cortes,kgT){
+  const q={T:0,D:0,'':0},c={'1':0,'2':0,M:0,'':0};
+  cortes.forEach(r=>{const i=qInfo(S.cortes.find(k=>k.id==r.id));q[i.q]+=r.kg;c[i.c]+=r.kg});
+  if(q.T+q.D===0&&c['1']+c['2']+c.M===0)return '';
+  const f=(n,v)=>v>0?`<b>${n}</b> ${kgf(v)} (${pct(v/kgT*100)})`:'';
+  const l1=[f('Traseiro',q.T),f('Dianteiro',q.D),f('Sem classificar',q[''])].filter(Boolean).join(' · ');
+  const l2=[f('1ª',c['1']),f('2ª',c['2']),f('1ª e 2ª (peça emendada)',c.M),f('Sem classificar',c[''])].filter(Boolean).join(' · ');
+  return `<div class="note"><b>Por quarto:</b> ${l1}<br><b>Por qualidade:</b> ${l2}</div>`;
 }
 ['d_nome','d_forn','d_peso','d_preco','d_perda','d_extra','d_modo'].forEach(i=>$('#'+i).addEventListener('input',calcDes));
 $('#d_rows').addEventListener('input',e=>{const id=e.target.dataset.w;if(id)pesos[id]=e.target.value;calcDes()});
@@ -578,17 +605,24 @@ $('#pe_add').onclick=()=>{
   m.textContent='';S.cortes.push({id:uid(),nome,preco:0,custo:0,partes:[{id:a.id},{id:b.id}]});
   save();render();toast('Peça emendada criada ✓. Use ela na Desossa.',true);
 };
+let filtroCad='';
+$('#cadFiltro').addEventListener('click',e=>{const f=e.target.dataset.f;if(f!==undefined){filtroCad=f;renderCad()}});
 function renderCad(){
   const box=$('#cadTbl');renderPE();fillPE();
-  const lista=S.cortes.filter(c=>!c.partes).sort((a,b)=>a.nome.localeCompare(b.nome));
+  document.querySelectorAll('#cadFiltro .chip').forEach(c=>c.style.cssText=c.dataset.f==filtroCad?'border-color:var(--red);color:var(--red);font-weight:700':'');
+  const todos=S.cortes.filter(c=>!c.partes);
+  const lista=todos.filter(c=>!filtroCad||(filtroCad=='T'||filtroCad=='D'?c.quarto==filtroCad:c.cat==filtroCad)).sort((a,b)=>a.nome.localeCompare(b.nome));
+  if(todos.length&&!lista.length){box.innerHTML=empty('🔎','Nenhum corte nesse filtro. Marque o quarto e a qualidade de cada corte na tabela.');return}
   if(!lista.length){box.innerHTML=empty('🥩','Nenhum corte cadastrado. Cadastre acima ou carregue uma lista pronta.');return}
-  box.innerHTML=`<table><thead><tr><th>Corte</th><th class="n">Preço de venda</th><th class="n">Custo/kg</th><th class="n">Sugerido</th><th class="n">Margem líq.</th><th>Situação</th><th></th></tr></thead><tbody>${lista.map(c=>{const k=cadCells(c);return `<tr data-r="${c.id}"><td><input data-cn="${c.id}" value="${esc(c.nome)}" style="height:38px;min-width:150px">${pecaDe(c)?`<small style="color:var(--mut);display:block;margin-top:3px">na desossa entra junto: ${esc(pecaDe(c).nome)}</small>`:''}</td><td class="n"><div class="inp pl" style="width:130px;margin-left:auto"><span class="u l">R$</span><input data-cp="${c.id}" value="${c.preco||''}" inputmode="decimal" placeholder="0,00" style="height:38px;text-align:right"></div></td><td class="n cc">${k[0]}</td><td class="n cc">${k[1]}</td><td class="n cc">${k[2]}</td><td class="cc">${k[3]}</td><td class="n" style="white-space:nowrap">${c.custo>0?`<button class="btn ghost sm" data-ap="${c.id}" title="Usar o preço sugerido">Usar sugerido</button> `:''}<button class="x" data-cdel="${c.id}" title="Excluir">🗑</button></td></tr>`}).join('')}</tbody></table>`;
+  box.innerHTML=`<table><thead><tr><th>Corte</th><th>Quarto</th><th>Qualidade</th><th class="n">Preço de venda</th><th class="n">Custo/kg</th><th class="n">Sugerido</th><th class="n">Margem líq.</th><th>Situação</th><th></th></tr></thead><tbody>${lista.map(c=>{const k=cadCells(c);return `<tr data-r="${c.id}"><td><input data-cn="${c.id}" value="${esc(c.nome)}" style="height:38px;min-width:150px">${pecaDe(c)?`<small style="color:var(--mut);display:block;margin-top:3px">na desossa entra junto: ${esc(pecaDe(c).nome)}</small>`:''}</td><td><select data-cq="${c.id}" style="height:38px;width:120px"><option value="">—</option><option ${optSel('T',c.quarto)}>Traseiro</option><option ${optSel('D',c.quarto)}>Dianteiro</option></select></td><td><select data-cc="${c.id}" style="height:38px;width:84px"><option value="">—</option><option ${optSel('1',c.cat)}>1ª</option><option ${optSel('2',c.cat)}>2ª</option></select></td><td class="n"><div class="inp pl" style="width:130px;margin-left:auto"><span class="u l">R$</span><input data-cp="${c.id}" value="${c.preco||''}" inputmode="decimal" placeholder="0,00" style="height:38px;text-align:right"></div></td><td class="n cc">${k[0]}</td><td class="n cc">${k[1]}</td><td class="n cc">${k[2]}</td><td class="cc">${k[3]}</td><td class="n" style="white-space:nowrap">${c.custo>0?`<button class="btn ghost sm" data-ap="${c.id}" title="Usar o preço sugerido">Usar sugerido</button> `:''}<button class="x" data-cdel="${c.id}" title="Excluir">🗑</button></td></tr>`}).join('')}</tbody></table>`;
 }
 function refreshOthers(){renderResumo();renderDesRows();calcDes()}
 $('#cadTbl').addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.cp){const c=S.cortes.find(x=>x.id==t.dataset.cp);c.preco=num(t.value);save();
     const tr=t.closest('tr'),k=cadCells(c);tr.querySelectorAll('.cc').forEach((td,i)=>td.innerHTML=k[i]);refreshOthers()}
+  if(t.dataset.cq||t.dataset.cc){const c=S.cortes.find(x=>x.id==(t.dataset.cq||t.dataset.cc));
+    if(t.dataset.cq)c.quarto=t.value;else c.cat=t.value;save();refreshOthers();if(filtroCad)renderCad()}
   if(t.dataset.cn){const c=S.cortes.find(x=>x.id==t.dataset.cn),n=t.value.trim();
     if(!n||S.cortes.some(x=>x!=c&&x.nome.toLowerCase()==n.toLowerCase())){t.value=c.nome;return toast(n?'Já existe um corte com esse nome.':'O nome não pode ficar vazio.')}
     c.nome=n;save();refreshOthers()}
@@ -603,15 +637,17 @@ $('#cadTbl').addEventListener('click',e=>{
 });
 document.querySelector('#cad .chips').addEventListener('click',e=>{
   const m=e.target.dataset.m;if(!m)return;
+  const q=m=='tras'?'T':'D';
   const novos=MODELOS[m].filter(n=>!S.cortes.some(c=>c.nome.toLowerCase()==n.toLowerCase()));
-  novos.forEach(n=>S.cortes.push({id:uid(),nome:n,preco:0,custo:0}));
-  save();render();toast(novos.length?novos.length+' cortes adicionados. Agora informe os preços.':'Esses cortes já estão cadastrados.',novos.length>0);
+  novos.forEach(n=>S.cortes.push({id:uid(),nome:n,preco:0,custo:0,quarto:q,cat:''}));
+  S.cortes.forEach(c=>{if(!c.partes&&!c.quarto&&MODELOS[m].some(n=>n.toLowerCase()==c.nome.toLowerCase()))c.quarto=q});
+  save();render();toast(novos.length?novos.length+' cortes adicionados. Agora informe os preços e se são de 1ª ou 2ª.':'Esses cortes já estão cadastrados (o quarto foi preenchido nos que estavam sem).',novos.length>0);
 });
 $('#n_add').onclick=()=>{
   const nome=$('#n_nome').value.trim();if(!nome)return;
   if(S.cortes.some(c=>c.nome.toLowerCase()==nome.toLowerCase()))return toast('Esse corte já existe.');
-  S.cortes.push({id:uid(),nome,preco:num($('#n_preco').value),custo:0});
-  $('#n_nome').value='';$('#n_preco').value='';save();render();toast('Corte cadastrado ✓',true);$('#n_nome').focus();
+  S.cortes.push({id:uid(),nome,preco:num($('#n_preco').value),custo:0,quarto:$('#n_q').value,cat:$('#n_c').value});
+  $('#n_nome').value='';$('#n_preco').value='';$('#n_q').value='';$('#n_c').value='';save();render();toast('Corte cadastrado ✓',true);$('#n_nome').focus();
 };
 
 /* ---------- lançamentos: venda do dia, compras, despesas ---------- */
