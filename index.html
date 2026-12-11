@@ -180,6 +180,16 @@ dialog h2{margin:0 0 4px;font-size:18px}
       <button class="chip" type="button" data-m="tras">Traseiro</button>
       <button class="chip" type="button" data-m="dian">Dianteiro</button></div>
   </div>
+  <div class="card"><h2>Peça emendada</h2>
+    <p class="sub">Para cortes que saem juntos da desossa e só são separados na hora da venda (ex.: picanha e coxão duro). Na Desossa você lança o peso da peça inteira; no Estoque, o botão <b>Separar</b> divide nos cortes de verdade.</p>
+    <div class="grid">
+      <div><label>Corte 1</label><select id="pe_a"></select></div>
+      <div><label>Corte 2</label><select id="pe_b"></select></div>
+      <div><label>% do corte 1 na peça <small>(estimativa, para o preço médio)</small></label><div class="inp pr"><input id="pe_p" inputmode="decimal" value="30"><span class="u r">%</span></div></div>
+    </div>
+    <div class="acts"><button class="btn" id="pe_add" type="button">Criar peça emendada</button></div>
+    <div id="pe_msg" class="msg bad"></div>
+  </div>
   <div class="card"><h2>Carnes cadastradas</h2><p class="sub">Alterar o nome ou o preço aqui vale para a Desossa e o Estoque.</p><div class="tbl" id="cadTbl"></div></div>
 </section>
 
@@ -247,6 +257,17 @@ dialog h2{margin:0 0 4px;font-size:18px}
   <div id="m_msg" class="msg bad"></div>
   <div class="acts"><button class="btn" id="m_ok" type="button">Confirmar</button><button class="btn ghost" value="cancel">Cancelar</button></div>
 </form></dialog>
+<dialog id="dlgSep"><form method="dialog">
+  <h2 id="sepTitle">Separar peça</h2>
+  <p class="sub" id="sepSub"></p>
+  <div style="display:grid;gap:12px">
+    <div><label>Peso da peça que você separou</label><div class="inp pr"><input id="sp_tot" inputmode="decimal"><span class="u r">kg</span></div></div>
+    <div id="sp_parts"></div>
+    <div class="note" id="sp_info" style="margin:0"></div>
+  </div>
+  <div id="sp_msg" class="msg bad"></div>
+  <div class="acts"><button class="btn" id="sp_ok" type="button">Confirmar separação</button><button class="btn ghost" value="cancel">Cancelar</button></div>
+</form></dialog>
 <div id="toast"></div>
 
 <script>
@@ -269,6 +290,8 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console
 /* ---------- matemática de preço ---------- */
 const markup=(dv,df,ml)=>{const d=100-(dv+df+ml);return d>0?100/d:NaN};
 const margemLiq=(p,c,dv,df)=>p>0?(p-c-p*(dv+df)/100)/p*100:NaN;
+const pv=c=>{if(c.partes){let t=0,ok=false;c.partes.forEach(p=>{const x=S.cortes.find(k=>k.id==p.id);if(x&&x.preco>0){t+=x.preco*p.pct/100;ok=true}});return ok?t:0}return c.preco||0};
+const descPartes=c=>c.partes.map(p=>{const x=S.cortes.find(k=>k.id==p.id);return (x?esc(x.nome):'?')+' '+pct(p.pct)}).join(' + ');
 const mkf=m=>isFinite(m)?m.toFixed(3).replace('.',',')+'×':'—';
 const empty=(i,t)=>`<div class="empty"><b>${i}</b>${t}</div>`;
 
@@ -319,12 +342,12 @@ let pesos={};
 function renderDesRows(){
   const box=$('#d_rows'),foco=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.w:null;
   if(!S.cortes.length){box.innerHTML=empty('🥩','Nenhum corte cadastrado ainda.')+'<div class="acts" style="justify-content:center;margin-top:0"><button class="btn" type="button" data-go="cad">Cadastrar as carnes</button></div>';return}
-  box.innerHTML=S.cortes.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<div class="row cw" data-id="${c.id}"><div class="cn"><b>${esc(c.nome)}</b><small>${c.preco>0?brl(c.preco)+'/kg':'<span style="color:var(--bad)">sem preço cadastrado</span>'}</small></div><div class="inp pr"><input class="k" data-w="${c.id}" inputmode="decimal" placeholder="0" value="${esc(pesos[c.id]??'')}"><span class="u r">kg</span></div></div>`).join('');
+  box.innerHTML=S.cortes.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<div class="row cw" data-id="${c.id}"><div class="cn"><b>${esc(c.nome)}</b><small>${pv(c)>0?brl(pv(c))+'/kg'+(c.partes?' (média estimada) · peça emendada':''):'<span style="color:var(--bad)">sem preço cadastrado</span>'}</small></div><div class="inp pr"><input class="k" data-w="${c.id}" inputmode="decimal" placeholder="0" value="${esc(pesos[c.id]??'')}"><span class="u r">kg</span></div></div>`).join('');
   if(foco){const el=box.querySelector(`[data-w="${foco}"]`);if(el)el.focus()}
 }
 function resetDes(){['d_nome','d_forn','d_peso','d_preco','d_perda'].forEach(i=>$('#'+i).value='');$('#d_extra').value='0';pesos={};renderDesRows();calcDes()}
 function readRows(){
-  return [...document.querySelectorAll('#d_rows .row.cw')].map(r=>{const c=S.cortes.find(x=>x.id==r.dataset.id);return{id:c.id,nome:c.nome,kg:num(r.querySelector('.k').value),ref:c.preco||0}});
+  return [...document.querySelectorAll('#d_rows .row.cw')].map(r=>{const c=S.cortes.find(x=>x.id==r.dataset.id);return{id:c.id,nome:c.nome,kg:num(r.querySelector('.k').value),ref:pv(c)}});
 }
 function calcDes(){
   const preco=num($('#d_preco').value),peso=num($('#d_peso').value),perda=num($('#d_perda').value),extra=num($('#d_extra').value),modo=$('#d_modo').value;
@@ -400,14 +423,14 @@ function renderEst(){
   const {dv,df,ml}=S.cfg,mk=markup(dv,df,ml);
   if(!S.cortes.length){$('#estTbl').innerHTML=empty('📦','Nenhum corte ainda. Cadastre as carnes na aba Cortes ou faça uma desossa.');return}
   const rows=S.cortes.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>{
-    const m=margemLiq(c.preco,c.custo,dv,df),sug=c.custo*mk;
+    const P=pv(c),m=margemLiq(P,c.custo,dv,df),sug=c.custo*mk;
     let tag='<span class="tag mut">sem preço</span>';
-    if(c.preco>0&&c.custo>0)tag=m>=ml?'<span class="tag ok">na meta</span>':m>=0?'<span class="tag warn">abaixo da meta</span>':'<span class="tag bad">prejuízo</span>';
-    else if(c.preco>0)tag='<span class="tag mut">sem custo</span>';
-    return `<tr><td><b>${esc(c.nome)}</b></td><td class="n">${kgf(c.est)}</td><td class="n">${c.custo?brl(c.custo):'—'}</td>
-      <td class="n"><div class="inp pl" style="width:116px;margin-left:auto"><span class="u l">R$</span><input data-p="${c.id}" value="${c.preco||''}" inputmode="decimal" style="height:36px;text-align:right"></div></td>
+    if(P>0&&c.custo>0)tag=m>=ml?'<span class="tag ok">na meta</span>':m>=0?'<span class="tag warn">abaixo da meta</span>':'<span class="tag bad">prejuízo</span>';
+    else if(P>0)tag='<span class="tag mut">sem custo</span>';
+    return `<tr><td><b>${esc(c.nome)}</b>${c.partes?`<br><small style="color:var(--mut)">peça emendada: ${descPartes(c)}</small>`:''}</td><td class="n">${kgf(c.est)}</td><td class="n">${c.custo?brl(c.custo):'—'}</td>
+      <td class="n">${c.partes?(P>0?brl(P)+' <small style="color:var(--mut)">média</small>':'—'):`<div class="inp pl" style="width:116px;margin-left:auto"><span class="u l">R$</span><input data-p="${c.id}" value="${c.preco||''}" inputmode="decimal" style="height:36px;text-align:right"></div>`}</td>
       <td class="n">${c.custo&&isFinite(sug)?brl(sug):'—'}</td><td class="n">${isFinite(m)&&c.custo?pct(m):'—'}</td><td>${tag}</td>
-      <td class="n" style="white-space:nowrap">${c.custo&&isFinite(sug)?`<button class="btn ghost sm" data-ap="${c.id}" title="Usar o preço sugerido">Usar sugerido</button> `:''}<button class="btn sm" data-bx="${c.id}">Vender / perda</button> <button class="btn ghost sm" data-ct="${c.id}">Contar</button> <button class="x" data-del="${c.id}" title="Excluir">🗑</button></td></tr>`}).join('');
+      <td class="n" style="white-space:nowrap">${c.partes?`<button class="btn sm" data-sep="${c.id}">Separar</button>`:`${c.custo&&isFinite(sug)?`<button class="btn ghost sm" data-ap="${c.id}" title="Usar o preço sugerido">Usar sugerido</button> `:''}<button class="btn sm" data-bx="${c.id}">Vender / perda</button>`} <button class="btn ghost sm" data-ct="${c.id}">Contar</button> <button class="x" data-del="${c.id}" title="Excluir">🗑</button></td></tr>`}).join('');
   $('#estTbl').innerHTML=`<table><thead><tr><th>Corte</th><th class="n">Estoque</th><th class="n">Custo/kg</th><th class="n">Preço venda/kg</th><th class="n">Sugerido</th><th class="n">Margem líq.</th><th>Situação</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 $('#estTbl').addEventListener('change',e=>{
@@ -428,8 +451,9 @@ $('#m_tipo').onchange=dlgTipo;
 $('#estTbl').addEventListener('click',e=>{
   const t=e.target;
   if(t.dataset.ap){const c=S.cortes.find(x=>x.id==t.dataset.ap);c.preco=Math.ceil(c.custo*markup(S.cfg.dv,S.cfg.df,S.cfg.ml)*10)/10;save();render();toast('Preço atualizado para '+brl(c.preco),true)}
-  if(t.dataset.del){const c=S.cortes.find(x=>x.id==t.dataset.del);if(confirm(`Excluir "${c.nome}" do cadastro? O estoque dele será perdido.`)){S.cortes=S.cortes.filter(x=>x!=c);save();render()}}
+  if(t.dataset.del){const c=S.cortes.find(x=>x.id==t.dataset.del);const emUso=S.cortes.find(x=>x.partes&&x.partes.some(p=>p.id==c.id));if(emUso)return toast(`Não dá para excluir: faz parte da peça "${emUso.nome}".`);if(confirm(`Excluir "${c.nome}" do cadastro? O estoque dele será perdido.`)){S.cortes=S.cortes.filter(x=>x!=c);save();render()}}
   if(t.dataset.bx)abrirDlg(t.dataset.bx,'venda');
+  if(t.dataset.sep)abrirSep(t.dataset.sep);
   if(t.dataset.ct)abrirDlg(t.dataset.ct,'contagem');
 });
 $('#m_ok').onclick=()=>{
@@ -450,9 +474,50 @@ $('#m_ok').onclick=()=>{
 };
 function renderCad(){
   const box=$('#cadTbl');
+  fillPE();
   if(!S.cortes.length){box.innerHTML=empty('🥩','Nenhum corte cadastrado. Cadastre acima ou carregue uma lista pronta.');return}
-  box.innerHTML=`<table><thead><tr><th>Corte</th><th class="n">Preço de venda</th><th class="n">Em estoque</th><th></th></tr></thead><tbody>${S.cortes.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<tr><td><input data-cn="${c.id}" value="${esc(c.nome)}" style="height:38px;min-width:150px"></td><td class="n"><div class="inp pl" style="width:130px;margin-left:auto"><span class="u l">R$</span><input data-cp="${c.id}" value="${c.preco||''}" inputmode="decimal" placeholder="0,00" style="height:38px;text-align:right"></div></td><td class="n">${kgf(c.est)}</td><td class="n"><button class="x" data-cdel="${c.id}" title="Excluir">🗑</button></td></tr>`).join('')}</tbody></table>`;
+  fillPE();
+  box.innerHTML=`<table><thead><tr><th>Corte</th><th class="n">Preço de venda</th><th class="n">Em estoque</th><th></th></tr></thead><tbody>${S.cortes.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<tr><td><input data-cn="${c.id}" value="${esc(c.nome)}" style="height:38px;min-width:150px">${c.partes?`<small style="color:var(--mut);display:block;margin-top:3px">peça emendada: ${descPartes(c)}</small>`:''}</td><td class="n">${c.partes?(pv(c)>0?brl(pv(c))+' <small style="color:var(--mut)">média</small>':'<small style="color:var(--mut)">defina os preços dos cortes</small>'):`<div class="inp pl" style="width:130px;margin-left:auto"><span class="u l">R$</span><input data-cp="${c.id}" value="${c.preco||''}" inputmode="decimal" placeholder="0,00" style="height:38px;text-align:right"></div>`}</td><td class="n">${kgf(c.est)}</td><td class="n"><button class="x" data-cdel="${c.id}" title="Excluir">🗑</button></td></tr>`).join('')}</tbody></table>`;
 }
+function fillPE(){
+  const op=S.cortes.filter(c=>!c.partes).slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');
+  ['pe_a','pe_b'].forEach((id,i)=>{const el=$('#'+id),v=el.value;el.innerHTML=op;if(v&&el.querySelector(`[value="${v}"]`))el.value=v;else if(i==1&&el.options.length>1)el.selectedIndex=1});
+}
+$('#pe_add').onclick=()=>{
+  const a=S.cortes.find(c=>c.id==$('#pe_a').value),b=S.cortes.find(c=>c.id==$('#pe_b').value),p=num($('#pe_p').value),m=$('#pe_msg');
+  if(!a||!b)return m.textContent='Cadastre primeiro os dois cortes (ex.: Picanha e Coxão duro).';
+  if(a==b)return m.textContent='Escolha dois cortes diferentes.';
+  if(p<=0||p>=100)return m.textContent='A porcentagem deve ficar entre 0 e 100.';
+  const nome=a.nome+' + '+b.nome;
+  if(S.cortes.some(c=>c.nome.toLowerCase()==nome.toLowerCase()))return m.textContent='Essa peça emendada já existe.';
+  m.textContent='';S.cortes.push({id:uid(),nome,preco:0,est:0,custo:0,partes:[{id:a.id,pct:p},{id:b.id,pct:100-p}]});
+  save();render();toast('Peça emendada criada ✓. Use ela na Desossa.',true);
+};
+function abrirSep(id){
+  const c=S.cortes.find(x=>x.id==id);
+  $('#sepTitle').textContent='Separar: '+c.nome;
+  $('#sepSub').textContent='Em estoque: '+kgf(c.est)+' · custo '+brl(c.custo)+'/kg';
+  $('#sp_tot').value=c.est>0?String(+c.est.toFixed(3)).replace('.',','):'';
+  $('#sp_parts').innerHTML=c.partes.map(p=>{const x=S.cortes.find(k=>k.id==p.id);return `<div style="margin-bottom:10px"><label>${esc(x.nome)} <small>(estimado ${pct(p.pct)})</small></label><div class="inp pr"><input data-sp="${x.id}" inputmode="decimal" placeholder="0"><span class="u r">kg</span></div></div>`}).join('');
+  $('#sp_msg').textContent='';sepInfo();$('#dlgSep').dataset.id=id;$('#dlgSep').showModal();
+}
+function sepInfo(){
+  const tot=num($('#sp_tot').value),soma=[...document.querySelectorAll('#sp_parts [data-sp]')].reduce((a,i)=>a+num(i.value),0),perda=tot-soma;
+  $('#sp_info').innerHTML=soma<=0?'Pese cada corte depois de separar e digite os pesos.':perda<-0.0005?`⚠️ Os cortes somam ${kgf(soma)}, mais que a peça (${kgf(tot)}).`:`Perda na separação (aparas, gordura): <b>${kgf(Math.max(perda,0))}</b> (${pct(tot>0?Math.max(perda,0)/tot*100:0)}). Ela é registrada como perda.`;
+}
+$('#dlgSep').addEventListener('input',sepInfo);
+$('#sp_ok').onclick=()=>{
+  const c=S.cortes.find(x=>x.id==$('#dlgSep').dataset.id),tot=num($('#sp_tot').value),m=$('#sp_msg');
+  const ins=[...document.querySelectorAll('#sp_parts [data-sp]')].map(i=>({x:S.cortes.find(k=>k.id==i.dataset.sp),kg:num(i.value)})),soma=ins.reduce((a,i)=>a+i.kg,0);
+  if(tot<=0)return m.textContent='Informe o peso da peça separada.';
+  if(tot>c.est+1e-9)return m.textContent=`Estoque insuficiente (${kgf(c.est)}).`;
+  if(soma<=0)return m.textContent='Informe o peso dos cortes.';
+  if(soma>tot+0.0005)return m.textContent='Os cortes somam mais que a peça.';
+  ins.forEach(i=>{if(i.kg>0){const novo=i.x.est+i.kg;i.x.custo=novo>0?(i.x.est*i.x.custo+i.kg*c.custo)/novo:c.custo;i.x.est=novo}});
+  const perda=tot-soma;c.est=Math.max(c.est-tot,0);
+  if(perda>0.0005)S.movs.unshift({id:uid(),d:Date.now(),nome:c.nome,tipo:'perda',kg:perda,valor:0,custo:perda*c.custo,motivo:'Separação da peça'});
+  save();$('#dlgSep').close();render();toast('Peça separada e estoque atualizado ✓',true);
+};
 function refreshOthers(){renderResumo();renderEst();renderDesRows();calcDes()}
 $('#cadTbl').addEventListener('change',e=>{
   const t=e.target;
@@ -463,6 +528,8 @@ $('#cadTbl').addEventListener('change',e=>{
 });
 $('#cadTbl').addEventListener('click',e=>{
   const id=e.target.dataset.cdel;if(!id)return;const c=S.cortes.find(x=>x.id==id);
+  const emUso=S.cortes.find(x=>x.partes&&x.partes.some(p=>p.id==id));
+  if(emUso)return toast(`Não dá para excluir: faz parte da peça "${emUso.nome}". Exclua a peça emendada primeiro.`);
   if(confirm(`Excluir "${c.nome}"?${c.est>0?' Ele tem '+kgf(c.est)+' em estoque, que será perdido.':''}`)){S.cortes=S.cortes.filter(x=>x!=c);delete pesos[id];save();render()}
 });
 document.querySelector('#cad .chips').addEventListener('click',e=>{
@@ -488,7 +555,7 @@ function renderResumo(){
   const fat=v.reduce((a,m)=>a+m.valor,0),cmv=v.reduce((a,m)=>a+m.custo,0),perda=p.reduce((a,m)=>a+m.custo,0);
   const est=S.cortes.reduce((a,c)=>a+c.est*c.custo,0),bruto=fat-cmv,mb=fat>0?bruto/fat*100:NaN;
   const liq=fat-cmv-fat*(S.cfg.dv+S.cfg.df)/100-perda;
-  const baixos=S.cortes.filter(c=>c.preco>0&&c.custo>0&&margemLiq(c.preco,c.custo,S.cfg.dv,S.cfg.df)<S.cfg.ml);
+  const baixos=S.cortes.filter(c=>pv(c)>0&&c.custo>0&&margemLiq(pv(c),c.custo,S.cfg.dv,S.cfg.df)<S.cfg.ml);
   $('#alerts').innerHTML=baixos.length?`<div class="note warn" style="margin:0 0 18px">⚠️ <b>${baixos.length} corte${baixos.length>1?'s':''} abaixo da meta de margem:</b> ${baixos.slice(0,6).map(c=>esc(c.nome)).join(', ')}${baixos.length>6?'…':''}. Veja na aba Estoque.</div>`:'';
   $('#kpis').innerHTML=`
    <div class="kpi main"><span>Faturamento</span><b>${brl(fat)}</b><span class="s">${v.length} venda${v.length==1?'':'s'} lançada${v.length==1?'':'s'}</span></div>
