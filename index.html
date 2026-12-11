@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="Açougue">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#b3171c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Gestão de Açougue</title>
 <style>
 :root{--bg:#f4f1ee;--card:#fff;--ink:#231d1b;--mut:#7b6f6a;--line:#e8e0db;--red:#b3171c;--red2:#8e1216;--redbg:#fbeaea;
@@ -130,6 +132,23 @@ dialog h2{margin:0;font-size:18px}
 .seg{display:flex;gap:6px;background:#e9e2dd;border-radius:12px;padding:4px;margin-bottom:16px}
 .seg button{flex:1;border:0;background:none;border-radius:9px;height:42px;font:inherit;font-weight:600;color:#6b5f5a;cursor:pointer}
 .seg button.on{background:#fff;color:var(--red);box-shadow:0 1px 3px #0002}
+.chk{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:14px;font-weight:600;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--red);padding:0}
+.pt-head{display:flex;gap:14px;align-items:center;margin-bottom:6px;padding-bottom:14px;border-bottom:2px solid var(--red)}
+.pt-head img{width:60px;height:60px;object-fit:contain;border-radius:8px}
+.pt-head b{display:block;font-size:22px;letter-spacing:-.3px}.pt-head span{color:var(--mut);font-size:14px}
+.pt-g{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--red);margin:18px 0 2px}
+.pt-r{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:16px}
+.pt-r b{white-space:nowrap}
+@media print{
+  body{background:#fff}aside,.top,.noprint,#toast,dialog{display:none!important}
+  .app{display:block}main{padding:0;max-width:none}.card{box-shadow:none;padding:0}
+  .page{display:none!important}.page.on{display:block!important;animation:none}
+}
+.mais>summary{list-style:none;cursor:pointer;background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:16px 22px;font-weight:700;color:var(--ink);display:flex;justify-content:space-between;align-items:center;margin:0 0 18px;font-size:15px}
+.mais>summary::-webkit-details-marker{display:none}
+.mais>summary::after{content:'▾';color:var(--mut)}
+.mais[open]>summary::after{content:'▴'}
 .card>h2.ch{font-size:22px;letter-spacing:-.3px}
 .mbar{display:none;align-items:center;gap:6px}
 body[data-page=resumo] .top .mbar,body[data-page=lan] .top .mbar{display:flex}
@@ -153,9 +172,6 @@ body[data-page=resumo] .top .mbar,body[data-page=lan] .top .mbar{display:flex}
 .mc span{font-size:11px;color:var(--mut);text-align:center;white-space:nowrap;margin-top:4px}
 .mc.cur span{color:var(--ink);font-weight:700}
 .mlg{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-bottom:8px}.mlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
-.stack{display:flex;height:30px;border-radius:9px;overflow:hidden;margin:8px 0;font-size:11.5px;color:#fff;font-weight:600}
-.stack div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
-.legend{font-size:12.5px;color:var(--mut)}
 .empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:14px}
 .empty b{display:block;font-size:30px;margin-bottom:4px}
 details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600;margin-top:14px}
@@ -194,7 +210,7 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
     <button data-t="des"><span class="ic">🔪</span>Desossa</button>
     <button data-t="cad"><span class="ic">🥩</span>Cortes</button>
     <div class="sep"></div>
-    <button data-t="calc" class="sec"><span class="ic">🧮</span>Calculadora</button>
+    <button data-t="tab" class="sec"><span class="ic">🏷️</span>Tabela de preços</button>
     <button data-t="cfg" class="sec"><span class="ic">⚙️</span>Ajustes</button>
   </nav>
   <div class="side-foot">Dados salvos neste navegador.<br>Faça backup em Ajustes.</div>
@@ -206,7 +222,7 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
   <div class="mbar"><button data-mes="-1" aria-label="Mês anterior">‹</button><span class="mlbl"></span><button data-mes="1" aria-label="Próximo mês">›</button></div>
   <button class="refresh" id="btnRef" type="button" aria-label="Atualizar app"><span class="ri">↻</span><span class="rt">Atualizar app</span></button>
   <button class="refresh" id="btnMore" type="button" aria-label="Mais opções" aria-expanded="false"><span class="ri">⋮</span></button>
-  <div class="more" id="moreMenu"><button data-t="calc"><span>🧮</span>Calculadora</button><button data-t="cfg"><span>⚙️</span>Ajustes</button></div>
+  <div class="more" id="moreMenu"><button data-t="tab"><span>🏷️</span>Tabela de preços</button><button data-t="cfg"><span>⚙️</span>Ajustes</button></div>
 </header>
 
 <!-- ================= RESUMO ================= -->
@@ -214,15 +230,17 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
     <div id="alerts"></div>
   <div class="card"><h2 class="ch">Resumo do mês</h2><p class="sub">Faturamento, gastos e lucro, com base no que você lançou.</p><div class="kpis" id="kpis"></div>
     <details class="inf" style="margin-top:12px"><summary aria-label="Mostrar explicação"><i>i</i><span>Como o lucro é calculado</span></summary><p>Lucro = faturamento − compras − despesas lançadas no mês. A carne comprada num mês pode ser vendida no outro, então olhe vários meses juntos.</p></details></div>
-  <div class="card"><h2>Vendas por dia</h2><p class="sub" id="diasSub"></p><div id="dias"></div></div>
   <div class="card"><h2>Mês a mês</h2><p class="sub">Faturamento e gastos de cada mês, terminando em <span class="mlbl2"></span>.</p>
     <div class="chips" id="mmChips" style="margin-bottom:10px"><button class="chip" data-n="6" type="button">6 meses</button><button class="chip" data-n="12" type="button">12 meses</button></div>
     <div id="mm_chart"></div><div class="tbl" id="mm_tbl" style="margin-top:14px"></div></div>
-  <div class="two">
-    <div class="card"><h2>Despesas por tipo</h2><p class="sub">Para onde foi o dinheiro, fora a compra de carne.</p><div id="despCat"></div></div>
-    <div class="card"><h2>Compras por fornecedor</h2><p class="sub">Quanto foi comprado de cada um.</p><div id="compForn"></div></div>
-  </div>
-  <div class="card" id="dfCard"></div>
+  <details class="mais"><summary>Ver mais detalhes do mês</summary>
+    <div class="card"><h2>Vendas por dia</h2><p class="sub" id="diasSub"></p><div id="dias"></div></div>
+    <div class="two">
+      <div class="card"><h2>Despesas por tipo</h2><p class="sub">Para onde foi o dinheiro, fora a compra de carne.</p><div id="despCat"></div></div>
+      <div class="card"><h2>Compras por fornecedor</h2><p class="sub">Quanto foi comprado de cada um.</p><div id="compForn"></div></div>
+    </div>
+    <div class="card" id="dfCard"></div>
+  </details>
 </section>
 
 <!-- ================= LANÇAR ================= -->
@@ -267,7 +285,8 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
       <div><label>Descrição <small>(opcional)</small></label><input id="g_desc"></div>
       <div><label>Valor</label><div class="inp pl"><span class="u l">R$</span><input id="g_val" data-enter="g_add" inputmode="decimal" placeholder="0,00"></div></div>
     </div>
-    <div class="acts"><button class="btn" id="g_add" type="button">Lançar despesa</button></div>
+    <label class="chk"><input type="checkbox" id="g_rec"> Repete todo mês <small>(aluguel, salários, contador…)</small></label>
+    <div class="acts"><button class="btn" id="g_add" type="button">Lançar despesa</button><button class="btn ghost" id="g_rep" type="button">↻ Repetir despesas fixas do mês anterior</button></div>
     <div id="g_msg" class="msg bad"></div>
     <h3 id="g_tot"></h3><div class="tbl" id="g_list"></div>
   </div>
@@ -284,12 +303,11 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
       <div><label>Peso da carcaça</label><div class="inp pr"><input id="d_peso" inputmode="decimal" placeholder="240"><span class="u r">kg</span></div></div>
       <div><label>Perda: ossos e limpeza</label><div class="inp pr"><input id="d_perda" inputmode="decimal" placeholder="60"><span class="u r">kg</span></div></div>
     </div>
-    <details><summary>Mais opções: nome, fornecedor, custos extras e forma de ratear</summary>
+    <details><summary>Mais opções: nome, fornecedor e custos extras</summary>
       <div class="grid" style="margin-top:12px">
         <div><label>Nome da carcaça</label><input id="d_nome" placeholder="Ex.: Boi 12/05"></div>
         <div><label>Fornecedor</label><input id="d_forn"></div>
         <div><label>Custos extras <small>frete, mão de obra da desossa</small></label><div class="inp pl"><span class="u l">R$</span><input id="d_extra" inputmode="decimal" value="0"></div></div>
-        <div><label>Ratear o custo entre os cortes por</label><select id="d_modo"><option value="peso">Peso: mesmo custo/kg em todos (padrão)</option><option value="valor">Valor de venda: corte nobre custa mais</option></select></div>
       </div>
     </details>
     <div id="d_res" style="margin-top:18px"></div>
@@ -338,26 +356,18 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
     <div id="pe_list" style="margin-top:12px"></div>
   </div>
   <div class="card"><h2>Carnes cadastradas</h2><details class="inf"><summary aria-label="Mostrar explicação"><i>i</i><span>Como a margem é calculada</span></summary><p>Margem líquida = (preço − custo − despesas variáveis e fixas dos Ajustes) ÷ preço.</p></details>
-    <div class="chips" id="cadFiltro" style="margin-bottom:10px"><button class="chip" data-f="" type="button">Todos</button><button class="chip" data-f="T" type="button">Traseiro</button><button class="chip" data-f="D" type="button">Dianteiro</button><button class="chip" data-f="1" type="button">1ª</button><button class="chip" data-f="2" type="button">2ª</button></div>
     <div class="tbl" id="cadTbl"></div></div>
 </section>
 
-<!-- ================= CALCULADORA ================= -->
-<section id="calc" class="page">
-  <div class="ph"><h1>Calculadora de preço</h1><p>Custo real = custo ÷ rendimento ÷ (1 − quebra). Preço = custo real × markup.</p></div>
-  <div class="card">
-    <div class="grid">
-      <div><label>Custo de compra <select id="c_un" style="width:auto;height:30px;padding:0 6px;margin-left:4px"><option value="kg">R$/kg</option><option value="@">R$/@ (15 kg)</option></select></label><input id="c_custo" inputmode="decimal" value="30"></div>
-      <div><label>Rendimento da peça <small>(% de carne limpa)</small></label><div class="inp pr"><input id="c_rend" inputmode="decimal" value="100"><span class="u r">%</span></div></div>
-      <div><label>Quebra no balcão <small>(vencimento, sobras)</small></label><div class="inp pr"><input id="c_quebra" inputmode="decimal" value="0"><span class="u r">%</span></div></div>
-      <div><label>Despesas variáveis <small>(impostos, cartão)</small></label><div class="inp pr"><input id="c_dv" inputmode="decimal"><span class="u r">%</span></div></div>
-      <div><label>Despesas fixas <small>(% do faturamento)</small></label><div class="inp pr"><input id="c_df" inputmode="decimal"><span class="u r">%</span></div></div>
-      <div><label>Margem de lucro desejada</label><div class="inp pr"><input id="c_ml" inputmode="decimal"><span class="u r">%</span></div></div>
-      <div><label>Preço que você pratica <small>(opcional)</small></label><div class="inp pl"><span class="u l">R$</span><input id="c_pp" inputmode="decimal" placeholder="ver minha margem"></div></div>
-    </div>
-    <div id="c_msg" class="msg bad"></div>
+<!-- ================= TABELA DE PREÇOS ================= -->
+<section id="tab" class="page">
+  <div class="ph noprint"><h1>Tabela de preços</h1><p>Preço por kg dos cortes cadastrados, pronta para imprimir ou compartilhar.</p></div>
+  <div class="acts noprint" style="margin:0 0 16px">
+    <button class="btn" id="t_print" type="button">Imprimir</button>
+    <button class="btn ghost" id="t_share" type="button">Compartilhar</button>
+    <button class="btn ghost" id="t_copy" type="button">Copiar texto</button>
   </div>
-  <div class="card" id="c_out"></div>
+  <div class="card" id="precoDoc"></div>
 </section>
 
 <!-- ================= AJUSTES ================= -->
@@ -381,9 +391,10 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
     <div class="acts"><button class="btn" id="s_save" type="button">Salvar ajustes</button></div>
     <div id="s_msg" class="msg bad"></div>
   </div>
-  <div class="card"><h2>Backup dos dados</h2><p class="sub">Os dados ficam só neste navegador. Exporte um backup de vez em quando.</p>
+  <div class="card"><h2>Backup dos dados</h2><p class="sub">Os dados ficam só neste aparelho. No iPhone, o backup abre a folha de compartilhar: salve em Arquivos ou mande para você no WhatsApp.</p>
+    <p class="sub" id="bk_info" style="margin-top:-6px"></p>
     <div class="acts" style="margin-top:0">
-      <button class="btn ghost" id="b_exp" type="button">Exportar (.json)</button>
+      <button class="btn ghost" id="b_exp" type="button">Fazer backup</button>
       <button class="btn ghost" id="b_imp" type="button">Importar</button>
       <button class="btn ghost" id="b_rst" type="button" style="color:var(--bad);border-color:#efc3bf">Apagar tudo</button>
       <input type="file" id="b_file" accept=".json" hidden>
@@ -423,13 +434,43 @@ const inMes=(a,m)=>a.filter(x=>x.d&&x.d.slice(0,7)==m);
 const soma=a=>a.reduce((t,x)=>t+x.valor,0);
 
 $('#btnRef').onclick=()=>{$('#btnRef').querySelector('.rt').textContent='Atualizando…';location.replace(location.pathname+'?v='+Date.now())};
-(function(){const h=new Date().getHours();$('#sauda').textContent=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';$('#hData').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})})();
+function netHead(){const h=new Date().getHours();$('#sauda').textContent=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';$('#hData').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+(navigator.onLine?'':' · sem internet')}
+netHead();
+window.addEventListener('offline',()=>{netHead();toast('Sem internet: o app continua funcionando e salva neste aparelho.')});
+window.addEventListener('online',()=>{netHead();toast('Internet de volta ✓',true)});
 function setIcon(logo){
   const fim=url=>{document.querySelectorAll('link[rel=apple-touch-icon]').forEach(l=>l.remove());const l=document.createElement('link');l.rel='apple-touch-icon';l.href=url;document.head.appendChild(l)};
   try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');
     if(logo){const im=new Image();im.onload=()=>{x.fillStyle='#fff';x.fillRect(0,0,180,180);const k=Math.min(150/im.width,150/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(180-w)/2,(180-h)/2,w,h);fim(c.toDataURL('image/png'))};im.src=logo}
-    else{x.fillStyle='#b3171c';x.fillRect(0,0,180,180);x.font='110px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🥩',90,98);fim(c.toDataURL('image/png'))}}catch(e){}
+    else fim('apple-touch-icon.png')}catch(e){}
 }
+const byNome=(a,b)=>a.nome.localeCompare(b.nome);
+function gruposPreco(){
+  const l=S.cortes.filter(c=>!c.partes&&c.preco>0);
+  if(!l.some(c=>c.quarto))return l.length?[['',l.sort(byNome)]]:[];
+  return [['T','Traseiro'],['D','Dianteiro'],['','Outros cortes']].map(([q,n])=>[n,l.filter(c=>(c.quarto||'')===q).sort(byNome)]).filter(g=>g[1].length);
+}
+function renderTab(){
+  const nome=(S.empresa.nome||'').trim()||'Açougue',logo=S.empresa.logo,g=gruposPreco(),sem=S.cortes.filter(c=>!c.partes&&!(c.preco>0)).length;
+  $('#precoDoc').innerHTML=`<div class="pt-head">${logo?`<img src="${logo}" alt="">`:''}<div><b>${esc(nome)}</b><span>Tabela de preços · ${dt(Date.now())}</span></div></div>`
+   +(g.length?g.map(([t,a])=>(t?`<div class="pt-g">${t}</div>`:'')+a.map(c=>`<div class="pt-r"><span>${esc(c.nome)}</span><b>${brl(c.preco)}/kg</b></div>`).join('')).join(''):empty('🏷️','Cadastre os cortes e os preços na aba Cortes.'))
+   +(sem?`<p class="sub noprint" style="margin:14px 0 0">${sem} corte${sem>1?'s':''} sem preço não aparece${sem>1?'m':''} na tabela.</p>`:'');
+}
+function textoPrecos(){
+  const nome=(S.empresa.nome||'').trim()||'Açougue',g=gruposPreco();
+  return `*${nome}*\nTabela de preços – ${dt(Date.now())}\n`+g.map(([t,a])=>'\n'+(t?`*${t}*\n`:'')+a.map(c=>`${c.nome} – ${brl(c.preco)}/kg`).join('\n')).join('\n');
+}
+async function copiar(t){
+  try{await navigator.clipboard.writeText(t);toast('Texto copiado ✓',true)}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Texto copiado ✓',true)}catch(_){toast('Não consegui copiar.')}ta.remove()}
+}
+$('#t_print').onclick=()=>window.print();
+$('#t_copy').onclick=()=>copiar(textoPrecos());
+$('#t_share').onclick=async()=>{
+  const t=textoPrecos();
+  try{if(navigator.share){await navigator.share({title:'Tabela de preços',text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
+  copiar(t);
+};
 function applyBrand(){
   const nome=(S.empresa.nome||'').trim()||'Açougue',logo=S.empresa.logo;
   ['brandIco','hIco'].forEach(id=>{const e=$('#'+id);e.classList.toggle('has-logo',!!logo);e.innerHTML=logo?`<img src="${logo}" alt="">`:'🥩'});
@@ -438,6 +479,23 @@ function applyBrand(){
   if($('#emp_nome')!==document.activeElement)$('#emp_nome').value=S.empresa.nome||'';
   setIcon(logo);
 }
+const BKK='acougue.bk';
+const getBk=()=>{try{return +localStorage.getItem(BKK)||0}catch(e){return 0}};
+const setBk=()=>{try{localStorage.setItem(BKK,String(Date.now()))}catch(e){}};
+async function exportBackup(){
+  const nome='acougue-backup-'+hojeStr()+'.json',blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  try{const file=new File([blob],nome,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Backup do '+(S.empresa.nome||'Açougue')});setBk();render();toast('Backup enviado ✓',true);return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  setBk();render();toast('Backup salvo ✓',true);
+}
+function bkBanner(){
+  const tem=S.vendas.length+S.compras.length+S.despesas.length+S.lotes.length>0,bk=getBk(),dias=bk?Math.floor((Date.now()-bk)/864e5):0;
+  if(!tem||(bk&&dias<7))return '';
+  return `<div class="note warn" style="margin:0 0 16px">💾 <b>${bk?'Faz '+dias+' dias sem backup.':'Você ainda não fez backup.'}</b> Seus dados ficam só neste aparelho. <button class="btn sm" data-bk type="button" style="margin-left:6px">Fazer backup agora</button></div>`;
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-bk]'))exportBackup()});
 let toastT;
 function toast(t,ok){const e=$('#toast');e.textContent=t;e.className='show'+(ok?' ok':'');clearTimeout(toastT);toastT=setTimeout(()=>e.className='',3200)}
 
@@ -447,6 +505,7 @@ function load(){
   if(!s||!s.cfg)s={cfg:{dv:12,df:15,ml:20}};
   if(!s.empresa||typeof s.empresa!=='object')s.empresa={nome:'',logo:''};
   ['cortes','lotes','vendas','compras','despesas'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
+  delete s.movs;s.cortes.forEach(c=>{delete c.est});
   return s;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console.warn('Não foi possível gravar no navegador',e)}}
@@ -492,36 +551,6 @@ document.addEventListener('click',e=>{
   const m=e.target.closest('[data-mes]');if(m){mes=mesShift(mes,+m.dataset.mes);render()}
 });
 
-/* ---------- calculadora ---------- */
-const cIds=['c_custo','c_rend','c_quebra','c_dv','c_df','c_ml','c_pp','c_un'];
-function fillCalcDefaults(){$('#c_dv').value=S.cfg.dv;$('#c_df').value=S.cfg.df;$('#c_ml').value=S.cfg.ml}
-function calc(){
-  const custo=num($('#c_custo').value)/($('#c_un').value=='@'?ARROBA:1),rend=num($('#c_rend').value),q=num($('#c_quebra').value);
-  const dv=num($('#c_dv').value),df=num($('#c_df').value),ml=num($('#c_ml').value),pp=num($('#c_pp').value);
-  const msg=$('#c_msg'),out=$('#c_out');msg.textContent='';out.style.display='';
-  if(rend<=0||rend>100||q<0||q>=100){msg.textContent='Rendimento deve estar entre 0 e 100% e a quebra abaixo de 100%.';out.style.display='none';return}
-  const mk=markup(dv,df,ml);
-  if(!isFinite(mk)){msg.textContent='Despesas variáveis + fixas + lucro devem somar menos de 100%.';out.style.display='none';return}
-  const real=custo/(rend/100)/(1-q/100),preco=real*mk,minimo=real*100/(100-dv-df);
-  const parts=[['Custo',real,'#6b4a3a'],['Variáveis',preco*dv/100,'#c47a00'],['Fixas',preco*df/100,'#8a7d77'],['Lucro',preco*ml/100,'#177a46']];
-  let h=`<h2>Resultado</h2><div class="kpis" style="margin-top:12px">
-   <div class="kpi main"><span>Preço sugerido</span><b>${brl(preco)}/kg</b><span class="s">markup ${mkf(mk)}</span></div>
-   <div class="kpi"><span>Custo real por kg vendido</span><b>${brl(real)}</b></div>
-   <div class="kpi"><span>Lucro líquido por kg</span><b>${brl(preco*ml/100)}</b></div>
-   <div class="kpi"><span>Preço mínimo (lucro zero)</span><b>${brl(minimo)}</b></div></div>
-   <h3>Para onde vai cada real do preço</h3><div class="stack">${parts.map(p=>`<div style="flex:${Math.max(p[1],0.0001)};background:${p[2]}">${(p[1]/preco*100).toFixed(0)}%</div>`).join('')}</div>
-   <div class="legend">${parts.map(p=>`${p[0]}: ${brl(p[1])}`).join(' · ')}</div>`;
-  if(pp>0){
-    const m2=margemLiq(pp,real,dv,df),luc=pp-real-pp*(dv+df)/100,cls=m2>=ml?'ok':m2>=0?'warn':'bad';
-    h+=`<h3>Seu preço atual: ${brl(pp)}/kg</h3><div class="kpis">
-     <div class="kpi"><span>Markup praticado</span><b>${mkf(pp/real)}</b></div>
-     <div class="kpi ${cls=='bad'?'bad':''}"><span>Lucro líquido por kg</span><b>${brl(luc)}</b></div>
-     <div class="kpi"><span>Margem líquida</span><b>${pct(m2)}</b><span class="s"><span class="tag ${cls}">${cls=='ok'?'na meta':cls=='warn'?'abaixo da meta':'prejuízo'}</span></span></div></div>`;
-  }
-  out.innerHTML=h;
-}
-cIds.forEach(i=>$('#'+i).addEventListener('input',calc));
-
 /* ---------- desossa ---------- */
 const MODELOS={
   tras:['Picanha','Alcatra','Maminha','Contrafilé','Filé mignon','Patinho','Coxão mole','Coxão duro','Lagarto','Fraldinha'],
@@ -545,12 +574,12 @@ function readRows(){
   return [...document.querySelectorAll('#d_rows .row.cw')].map(r=>{const c=S.cortes.find(x=>x.id==r.dataset.id);return{id:c.id,nome:c.nome,kg:num(r.querySelector('.k').value),ref:pv(c)}});
 }
 function calcDes(){
-  const preco=num($('#d_preco').value),peso=num($('#d_peso').value),perda=num($('#d_perda').value),extra=num($('#d_extra').value),modo=$('#d_modo').value;
+  const preco=num($('#d_preco').value),peso=num($('#d_peso').value),perda=num($('#d_perda').value),extra=num($('#d_extra').value);
   const msg=$('#d_msg'),res=$('#d_res'),tbl=$('#d_tbl');msg.textContent='';msg.className='msg';
   const precoKg=preco/ARROBA,compra=peso*precoKg,total=compra+extra,util=peso-perda;
   const cortes=readRows().filter(r=>r.kg>0);
   const kgCortes=cortes.reduce((a,r)=>a+r.kg,0);
-  const w=r=>modo=='peso'?r.kg:r.kg*r.ref;
+  const w=r=>r.kg;
   const somaW=cortes.reduce((a,r)=>a+w(r),0);
   const ok=peso>0&&preco>0&&perda>=0&&util>0;
   $('#d_cnt').textContent=kgCortes>0?kgf(kgCortes)+(util>0?' de '+kgf(util):''):'';
@@ -570,7 +599,6 @@ function calcDes(){
     <div class="kpi"><span>Carne aproveitável</span><b>${kgf(util)}</b><span class="s">${pct(util/peso*100)} da carcaça</span></div>
     <div class="kpi"><span>Custo da carcaça${extra>0?' (com extras)':''}</span><b>${brl(total)}</b><span class="s">${(peso/ARROBA).toLocaleString('pt-BR',{maximumFractionDigits:2})} @ · ${brl(precoKg)}/kg bruto</span></div></div>${comp}`;
 
-  if(modo=='valor'&&cortes.some(r=>r.ref<=0))msg.textContent='Há cortes sem preço de venda cadastrado (aba Cortes). Cadastre, ou use o rateio por peso em "Mais opções".',msg.className='msg warn';
   if(kgCortes>util*1.005)msg.textContent=`Os cortes somam ${kgf(kgCortes)}, mais que a carne aproveitável (${kgf(util)}).`,msg.className='msg bad';
   else if(cortes.length&&kgCortes<util*0.995){msg.textContent+=(msg.textContent?' ':'')+`Faltam ${kgf(util-kgCortes)} para fechar a carne aproveitável: lance mais cortes ou aumente a perda.`;if(msg.className=='msg')msg.className='msg warn'}
 
@@ -601,7 +629,7 @@ function resumoQuarto(cortes,kgT){
   const l2=[f('1ª',c['1']),f('2ª',c['2']),f('1ª e 2ª (peça emendada)',c.M),f('Sem classificar',c[''])].filter(Boolean).join(' · ');
   return `<div class="note"><b>Por quarto:</b> ${l1}<br><b>Por qualidade:</b> ${l2}</div>`;
 }
-['d_nome','d_forn','d_peso','d_preco','d_perda','d_extra','d_modo'].forEach(i=>$('#'+i).addEventListener('input',calcDes));
+['d_nome','d_forn','d_peso','d_preco','d_perda','d_extra'].forEach(i=>$('#'+i).addEventListener('input',calcDes));
 $('#d_rows').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)abrirEdit(b.dataset.edit)});
 $('#d_rows').addEventListener('input',e=>{const id=e.target.dataset.w;if(id)pesos[id]=e.target.value;calcDes()});
 $('#d_save').onclick=()=>{
@@ -653,14 +681,10 @@ $('#pe_add').onclick=()=>{
   m.textContent='';S.cortes.push({id:uid(),nome,preco:0,custo:0,partes:[{id:a.id},{id:b.id}]});
   save();render();toast('Peça emendada criada ✓. Use ela na Desossa.',true);
 };
-let filtroCad='';
-$('#cadFiltro').addEventListener('click',e=>{const f=e.target.dataset.f;if(f!==undefined){filtroCad=f;renderCad()}});
 function renderCad(){
   const box=$('#cadTbl');renderPE();fillPE();
-  document.querySelectorAll('#cadFiltro .chip').forEach(c=>c.style.cssText=c.dataset.f==filtroCad?'border-color:var(--red);color:var(--red);font-weight:700':'');
   const todos=S.cortes.filter(c=>!c.partes);
-  const lista=todos.filter(c=>!filtroCad||(filtroCad=='T'||filtroCad=='D'?c.quarto==filtroCad:c.cat==filtroCad)).sort((a,b)=>a.nome.localeCompare(b.nome));
-  if(todos.length&&!lista.length){box.innerHTML=empty('🔎','Nenhum corte nesse filtro. Use o lápis para marcar o quarto e a qualidade.');return}
+  const lista=todos.slice().sort((a,b)=>a.nome.localeCompare(b.nome));
   if(!lista.length){box.innerHTML=empty('🥩','Nenhum corte cadastrado. Cadastre acima ou carregue uma lista pronta.');return}
   box.innerHTML=`<table><thead><tr><th>Corte</th><th class="n">Preço de venda</th><th class="n">Custo/kg</th><th class="n">Sugerido</th><th class="n">Margem líq.</th><th>Situação</th><th></th><th class="ed"></th></tr></thead><tbody>${lista.map(c=>{const k=cadCells(c);return `<tr data-r="${c.id}"><td><b>${esc(c.nome)}</b>${qTag(c)}${pecaDe(c)?`<small style="color:var(--mut);display:block;margin-top:3px">na desossa entra junto: ${esc(pecaDe(c).nome)}</small>`:''}</td><td class="n"><b>${c.preco>0?brl(c.preco):'—'}</b></td><td class="n cc">${k[0]}</td><td class="n cc">${k[1]}</td><td class="n cc">${k[2]}</td><td class="cc">${k[3]}</td><td class="n" style="white-space:nowrap">${c.custo>0?`<button class="btn ghost sm" data-ap="${c.id}" title="Usar o preço sugerido">Usar sugerido</button> `:''}<button class="x" data-cdel="${c.id}" title="Excluir">🗑</button></td><td class="ed"><button class="pen" data-edit="${c.id}" title="Editar" aria-label="Editar ${esc(c.nome)}">${PEN}</button></td></tr>`}).join('')}</tbody></table>`;
 }
@@ -720,7 +744,7 @@ function renderLan(){
   $('#g_tot').textContent=`Total de ${mesLabel(mes)}: ${brl(soma(g))}`;
   $('#v_list').innerHTML=listaHtml('vendas',x=>x.obs?esc(x.obs):'<span style="color:var(--mut)">—</span>');
   $('#cp_list').innerHTML=listaHtml('compras',x=>(x.forn?esc(x.forn)+' · ':'')+esc(x.desc||'—')+(x.origem=='desossa'?' <span class="tag mut">desossa</span>':''));
-  $('#g_list').innerHTML=listaHtml('despesas',x=>`<b>${esc(x.cat)}</b>${x.desc?' · '+esc(x.desc):''}`);
+  $('#g_list').innerHTML=listaHtml('despesas',x=>`<b>${esc(x.cat)}</b>${x.desc?' · '+esc(x.desc):''}${x.rec?' <span class="tag mut">↻ todo mês</span>':''}`);
 }
 $('#seg').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -736,7 +760,17 @@ function addLan(tipo,dId,valId,msgId,extra){
 }
 $('#v_add').onclick=()=>{if(addLan('vendas','v_d','v_val','v_msg',()=>({obs:$('#v_obs').value.trim()}))){$('#v_obs').value='';toast('Venda lançada ✓',true)}};
 $('#cp_add').onclick=()=>{if(addLan('compras','cp_d','cp_val','cp_msg',()=>({forn:$('#cp_forn').value.trim(),desc:$('#cp_desc').value.trim()}))){$('#cp_desc').value='';toast('Compra lançada ✓',true)}};
-$('#g_add').onclick=()=>{if(addLan('despesas','g_d','g_val','g_msg',()=>({cat:$('#g_cat').value,desc:$('#g_desc').value.trim()}))){$('#g_desc').value='';toast('Despesa lançada ✓',true)}};
+$('#g_add').onclick=()=>{if(addLan('despesas','g_d','g_val','g_msg',()=>({cat:$('#g_cat').value,desc:$('#g_desc').value.trim(),rec:$('#g_rec').checked}))){$('#g_desc').value='';toast('Despesa lançada ✓',true)}};
+$('#g_rep').onclick=()=>{
+  const prev=mesShift(mes,-1),src=inMes(S.despesas,prev).filter(x=>x.rec);
+  if(!src.length)return toast('Nenhuma despesa de '+mesLabel(prev)+' está marcada como "repete todo mês".');
+  const[y,mm]=mes.split('-').map(Number),nd=new Date(y,mm,0).getDate(),cur=inMes(S.despesas,mes);
+  const novos=src.filter(x=>!cur.some(c=>c.cat===x.cat&&(c.desc||'')===(x.desc||'')&&c.valor===x.valor));
+  if(!novos.length)return toast('Essas despesas já estão lançadas em '+mesLabel(mes)+'.');
+  if(!confirm(`Lançar ${novos.length} despesa${novos.length>1?'s':''} (${brl(soma(novos))}) em ${mesLabel(mes)}?\n\n`+novos.map(x=>`• ${x.cat}${x.desc?' – '+x.desc:''}: ${brl(x.valor)}`).join('\n')))return;
+  novos.forEach(x=>S.despesas.unshift({id:uid(),d:mes+'-'+p2(Math.min(+x.d.slice(8,10),nd)),valor:x.valor,cat:x.cat,desc:x.desc||'',rec:true}));
+  save();render();toast(novos.length+' despesa'+(novos.length>1?'s':'')+' lançada'+(novos.length>1?'s':'')+' ✓',true);
+};
 $('#lan').addEventListener('click',e=>{
   const k=e.target.dataset.del;if(!k)return;
   const[tipo,id]=k.split(':'),x=S[tipo].find(y=>y.id==id);
@@ -752,7 +786,7 @@ function totais(m){const f=soma(inMes(S.vendas,m)),c=soma(inMes(S.compras,m)),g=
 function renderResumo(){
   const t=totais(mes),pr=totais(mesShift(mes,-1)),temVenda=inMes(S.vendas,mes).length>0;
   const baixos=S.cortes.filter(c=>!c.partes&&pv(c)>0&&c.custo>0&&margemLiq(pv(c),c.custo,S.cfg.dv,S.cfg.df)<S.cfg.ml);
-  $('#alerts').innerHTML=(baixos.length?`<div class="note warn" style="margin:0 0 16px">⚠️ <b>${baixos.length} corte${baixos.length>1?'s':''} abaixo da meta de margem:</b> ${baixos.slice(0,6).map(c=>esc(c.nome)).join(', ')}${baixos.length>6?'…':''}. Veja na aba Cortes.</div>`:'')+(!temVenda?`<div class="note" style="margin:0 0 16px">Nenhuma venda lançada em ${mesLabel(mes)}. Use a aba <a href="#" data-go="lan" style="color:var(--red);font-weight:600">Vendas</a>.</div>`:'');
+  $('#alerts').innerHTML=bkBanner()+(baixos.length?`<div class="note warn" style="margin:0 0 16px">⚠️ <b>${baixos.length} corte${baixos.length>1?'s':''} abaixo da meta de margem:</b> ${baixos.slice(0,6).map(c=>esc(c.nome)).join(', ')}${baixos.length>6?'…':''}. Veja na aba Cortes.</div>`:'')+(!temVenda?`<div class="note" style="margin:0 0 16px">Nenhuma venda lançada em ${mesLabel(mes)}. Use a aba <a href="#" data-go="lan" style="color:var(--red);font-weight:600">Vendas</a>.</div>`:'');
   const mg=t.fat>0?t.lucro/t.fat*100:NaN;
   $('#kpis').innerHTML=`
    <div class="kpi main"><span>Faturamento</span><b>${brl(t.fat)}</b>${pr.fat>0?`<span class="s">${t.fat>=pr.fat?'▲':'▼'} ${pct(Math.abs(t.fat/pr.fat-1)*100)} vs mês anterior</span>`:''}</div>
@@ -778,7 +812,7 @@ function renderResumo(){
     $('#dfCard').innerHTML=`<h2>Quanto as despesas pesam no preço</h2><p class="sub" style="margin-bottom:8px">Em ${mesLabel(mes)}, suas despesas foram <b>${pct(r)}</b> do faturamento. Nos Ajustes, as despesas fixas estão em <b>${pct(S.cfg.df)}</b>.</p>${Math.abs(r-S.cfg.df)>=0.5?`<button class="btn ghost sm" id="useDf" type="button">Usar ${pct(+r.toFixed(1))} nas despesas fixas</button>`:'<span class="tag ok">Já está igual</span>'}`;
     const b=$('#useDf');if(b)b.onclick=()=>{
       const df=+r.toFixed(1);if(S.cfg.dv+df+S.cfg.ml>=100)return toast('Esse valor deixa a soma dos percentuais em 100% ou mais. Ajuste a meta de lucro.');
-      S.cfg.df=df;save();fillCfg();fillCalcDefaults();calc();render();toast('Despesas fixas atualizadas para '+pct(df)+' ✓',true)};
+      S.cfg.df=df;save();fillCfg();render();toast('Despesas fixas atualizadas para '+pct(df)+' ✓',true)};
   }else $('#dfCard').style.display='none';
 }
 let mmN=6;
@@ -806,7 +840,7 @@ function fillCfg(){$('#s_dv').value=S.cfg.dv;$('#s_df').value=S.cfg.df;$('#s_ml'
 $('#s_save').onclick=()=>{
   const dv=num($('#s_dv').value),df=num($('#s_df').value),ml=num($('#s_ml').value),m=$('#s_msg');
   if(dv<0||df<0||ml<0||dv+df+ml>=100){m.textContent='Os três percentuais devem somar menos de 100%.';return}
-  m.textContent='';S.cfg={dv,df,ml};save();fillCalcDefaults();calc();render();toast('Ajustes salvos ✓',true);
+  m.textContent='';S.cfg={dv,df,ml};save();render();toast('Ajustes salvos ✓',true);
 };
 $('#emp_nome').addEventListener('input',()=>{S.empresa.nome=$('#emp_nome').value.slice(0,40);save();applyBrand()});
 $('#emp_nome').addEventListener('change',()=>toast('Nome salvo ✓',true));
@@ -820,10 +854,7 @@ $('#logo_file').onchange=async e=>{
   if(f.size>10*1024*1024)return toast('Imagem muito grande (máximo 10 MB).');
   try{S.empresa.logo=await lerLogo(f);save();applyBrand();toast('Logo salva ✓',true)}catch(err){toast('Não consegui abrir essa imagem.')}
 };
-$('#b_exp').onclick=()=>{
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));
-  a.download='acougue-backup-'+hojeStr()+'.json';a.click();URL.revokeObjectURL(a.href);
-};
+$('#b_exp').onclick=exportBackup;
 $('#b_imp').onclick=()=>$('#b_file').click();
 $('#b_file').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
@@ -832,13 +863,13 @@ $('#b_file').onchange=e=>{
     if(confirm('Importar vai substituir os dados atuais. Continuar?')){
       ['lotes','vendas','compras','despesas'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});
       if(!d.empresa||typeof d.empresa!=='object')d.empresa={nome:'',logo:''};
-      S=d;save();applyBrand();fillCfg();fillCalcDefaults();calc();resetDes();render();toast('Backup importado ✓',true)}
+      S=d;save();applyBrand();fillCfg();resetDes();render();toast('Backup importado ✓',true)}
   }).catch(()=>toast('Arquivo de backup inválido.')).finally(()=>e.target.value='');
 };
-$('#b_rst').onclick=()=>{if(confirm('Apagar TODOS os dados deste navegador? Isso não pode ser desfeito. Exporte um backup antes.')){try{localStorage.removeItem(KEY)}catch(e){}S=load();applyBrand();fillCfg();fillCalcDefaults();calc();resetDes();render()}};
+$('#b_rst').onclick=()=>{if(confirm('Apagar TODOS os dados deste navegador? Isso não pode ser desfeito. Exporte um backup antes.')){try{localStorage.removeItem(KEY)}catch(e){}S=load();applyBrand();fillCfg();resetDes();render()}};
 
 /* ---------- valores em R$: vírgula e 2 casas ao apertar Enter ---------- */
-const PRECO_SEL='#d_preco,#n_preco,#c_pp,#c_custo,#e_preco,#v_val,#cp_val,#g_val';
+const PRECO_SEL='#d_preco,#n_preco,#e_preco,#v_val,#cp_val,#g_val';
 const isPreco=el=>el&&el.matches&&el.matches(PRECO_SEL);
 function fmtPreco(el){
   if(el.value.trim()==='')return;
@@ -854,12 +885,15 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('focusout',e=>{if(isPreco(e.target))fmtPreco(e.target)});
 
 function render(){
+  const bk=getBk();$('#bk_info').innerHTML=bk?`Último backup: <b>${dt(bk)}</b> (há ${Math.floor((Date.now()-bk)/864e5)} dia(s)).`:'Você ainda não fez nenhum backup neste aparelho.';
   document.querySelectorAll('.mlbl').forEach(e=>e.textContent=mesLabel(mes));
   document.querySelectorAll('.mlbl2').forEach(e=>e.textContent=mesLabel(mes));
-  renderResumo();renderMeses();renderLan();renderCad();renderLotes();renderDesRows();calcDes();
+  renderResumo();renderMeses();renderLan();renderTab();renderCad();renderLotes();renderDesRows();calcDes();
 }
 ['v_d','cp_d','g_d'].forEach(i=>$('#'+i).value=hojeStr());
-applyBrand();drawNovo();fillCfg();fillCalcDefaults();calc();resetDes();render();
+applyBrand();drawNovo();fillCfg();resetDes();render();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
