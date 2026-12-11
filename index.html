@@ -26,10 +26,18 @@ nav button .ic{font-size:18px;width:22px;text-align:center}
 nav button:hover{background:#2e2624;color:#fff}
 nav button.on{background:var(--red);color:#fff;font-weight:600}
 .side-foot{margin-top:auto;font-size:12px;color:#8d807b;padding:10px}
-main{padding:30px 34px 70px;max-width:1120px;width:100%}
-.topbar{display:flex;justify-content:flex-end;margin:-8px 0 8px}
-.refresh{background:#fff;border:1.5px solid var(--line);color:var(--mut);border-radius:99px;height:34px;padding:0 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.refresh:active{background:var(--redbg);color:var(--red)}
+main{padding:30px 34px 70px;max-width:1120px;width:100%;min-width:0}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-30px -34px 24px;padding:14px 34px;background:rgba(244,241,238,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .tl{display:flex;align-items:center;gap:12px;min-width:0}
+.top .tl i{font-style:normal;display:none;place-items:center;width:40px;height:40px;border-radius:12px;background:#fff2;font-size:22px;flex:none}
+.top .tl b{display:block;font-size:19px;line-height:1.2;letter-spacing:-.2px}
+.top .tl small{display:block;color:var(--mut);font-size:13px}.top .tl small::first-letter{text-transform:uppercase}
+.top .mob{display:none}
+.refresh{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1.5px solid var(--line);color:var(--ink);border-radius:99px;height:40px;padding:0 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;flex:none;box-shadow:0 1px 2px #0001}
+.refresh .ri{font-size:19px;line-height:1;display:inline-block;transition:transform .5s}
+.refresh:hover{border-color:var(--red);color:var(--red)}
+.refresh:active .ri{transform:rotate(180deg)}
+.refresh:active{background:var(--redbg)}
 .page{display:none}.page.on{display:block;animation:in .18s ease}
 @keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .ph{margin-bottom:20px}.ph h1{font-size:26px;margin:0;letter-spacing:-.3px}.ph p{margin:4px 0 0;color:var(--mut)}
@@ -97,6 +105,14 @@ tfoot td{border-bottom:0;border-top:2px solid var(--line);font-weight:700}
 .dc .bw{flex:1;display:flex;align-items:flex-end}.dc .bw i{display:block;width:100%;background:var(--red);border-radius:4px 4px 0 0}
 .dc .bw i.z{background:#e9e2dd;height:3px!important}
 .dc span{font-size:10px;color:var(--mut);height:14px;text-align:center;white-space:nowrap}
+.mm{display:flex;gap:6px;height:170px;align-items:stretch}
+.mc{flex:1;min-width:0;display:flex;flex-direction:column}
+.mc .mb{flex:1;display:flex;gap:2px;align-items:flex-end;justify-content:center}
+.mc .mb i{display:block;flex:1;max-width:22px;border-radius:4px 4px 0 0;min-height:2px}
+.mc .mb i.f{background:var(--red)}.mc .mb i.g{background:#a89b95}
+.mc span{font-size:11px;color:var(--mut);text-align:center;white-space:nowrap;margin-top:4px}
+.mc.cur span{color:var(--ink);font-weight:700}
+.mlg{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-bottom:8px}.mlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
 .stack{display:flex;height:30px;border-radius:9px;overflow:hidden;margin:8px 0;font-size:11.5px;color:#fff;font-weight:600}
 .stack div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
 .legend{font-size:12.5px;color:var(--mut)}
@@ -106,7 +122,11 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
 #toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);background:#231d1b;color:#fff;padding:12px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:50;font-weight:500;max-width:90vw}
 #toast.show{opacity:1;transform:translate(-50%,0)}#toast.ok{background:var(--ok)}
 @media(max-width:900px){
- .app{grid-template-columns:1fr}
+ .top{margin:-20px -14px 18px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;background:linear-gradient(135deg,var(--red),var(--red2));border-bottom:0;color:#fff;box-shadow:0 2px 12px #0003}
+ .top .tl i{display:grid}.top .mob{display:inline}.top .dsk{display:none}.top .tl small{color:#ffd9da}
+ .refresh{background:#fff2;border-color:#fff4;color:#fff;padding:0 12px;box-shadow:none}.refresh:hover{color:#fff;border-color:#fff8}.refresh:active{background:#fff4}
+ .refresh .rt{display:none}
+ .app{grid-template-columns:minmax(0,1fr)}
  aside{position:fixed!important;top:auto!important;bottom:0;left:0;right:0;width:100%;height:auto;transform:translateZ(0);will-change:transform;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:30;box-shadow:0 -4px 20px #0003}
  .brand,.side-foot{display:none}
  nav{flex-direction:row;gap:2px}nav button{flex-direction:column;gap:1px;font-size:10.5px;padding:7px 2px;justify-content:center;align-items:center;text-align:center}
@@ -133,7 +153,10 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
 </aside>
 
 <main>
-<div class="topbar"><button class="refresh" id="btnRef" type="button">↻ Atualizar app</button></div>
+<header class="top">
+  <div class="tl"><i>🥩</i><div><b><span class="mob">Açougue</span><span class="dsk" id="sauda">Olá</span></b><small id="hData"></small></div></div>
+  <button class="refresh" id="btnRef" type="button" aria-label="Atualizar app"><span class="ri">↻</span><span class="rt">Atualizar app</span></button>
+</header>
 
 <!-- ================= RESUMO ================= -->
 <section id="resumo" class="page on">
@@ -143,6 +166,9 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
   <div class="card"><div class="kpis" id="kpis"></div>
     <p class="sub" style="margin:12px 0 0">Lucro = faturamento − compras − despesas lançadas no mês. A carne comprada num mês pode ser vendida no outro, então olhe vários meses juntos.</p></div>
   <div class="card"><h2>Vendas por dia</h2><p class="sub" id="diasSub"></p><div id="dias"></div></div>
+  <div class="card"><h2>Mês a mês</h2><p class="sub">Faturamento e gastos de cada mês, terminando em <span class="mlbl2"></span>.</p>
+    <div class="chips" id="mmChips" style="margin-bottom:10px"><button class="chip" data-n="6" type="button">6 meses</button><button class="chip" data-n="12" type="button">12 meses</button></div>
+    <div id="mm_chart"></div><div class="tbl" id="mm_tbl" style="margin-top:14px"></div></div>
   <div class="two">
     <div class="card"><h2>Despesas por tipo</h2><p class="sub">Para onde foi o dinheiro, fora a compra de carne.</p><div id="despCat"></div></div>
     <div class="card"><h2>Compras por fornecedor</h2><p class="sub">Quanto foi comprado de cada um.</p><div id="compForn"></div></div>
@@ -326,7 +352,8 @@ const mesShift=(m,n)=>{const[y,mm]=m.split('-').map(Number),d=new Date(y,mm-1+n,
 const inMes=(a,m)=>a.filter(x=>x.d&&x.d.slice(0,7)==m);
 const soma=a=>a.reduce((t,x)=>t+x.valor,0);
 
-$('#btnRef').onclick=()=>{$('#btnRef').textContent='Atualizando…';location.replace(location.pathname+'?v='+Date.now())};
+$('#btnRef').onclick=()=>{$('#btnRef').querySelector('.rt').textContent='Atualizando…';location.replace(location.pathname+'?v='+Date.now())};
+(function(){const h=new Date().getHours();$('#sauda').textContent=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';$('#hData').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})})();
 (function(){try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle='#b3171c';x.fillRect(0,0,180,180);x.font='110px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🥩',90,98);const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.appendChild(l)}catch(e){}})();
 let toastT;
 function toast(t,ok){const e=$('#toast');e.textContent=t;e.className='show'+(ok?' ok':'');clearTimeout(toastT);toastT=setTimeout(()=>e.className='',3200)}
@@ -617,6 +644,22 @@ function renderResumo(){
       S.cfg.df=df;save();fillCfg();fillCalcDefaults();calc();render();toast('Despesas fixas atualizadas para '+pct(df)+' ✓',true)};
   }else $('#dfCard').style.display='none';
 }
+let mmN=6;
+function renderMeses(){
+  const ms=[];for(let i=mmN-1;i>=0;i--)ms.push(mesShift(mes,-i));
+  const d=ms.map(m=>({m,...totais(m)})),max=Math.max(...d.map(x=>Math.max(x.fat,x.gastos)),1);
+  const lab=m=>{const[y,mm]=m.split('-').map(Number);return new Date(y,mm-1,1).toLocaleDateString('pt-BR',{month:'short'}).replace('.','')+(mmN>6?'':'/'+String(y).slice(2))};
+  document.querySelectorAll('#mmChips .chip').forEach(c=>c.style.cssText=+c.dataset.n==mmN?'border-color:var(--red);color:var(--red);font-weight:700':'');
+  const ativos=d.filter(x=>x.fat>0||x.gastos>0);
+  if(!ativos.length){$('#mm_chart').innerHTML=empty('📅','Lance vendas, compras e despesas para comparar os meses.');$('#mm_tbl').innerHTML='';return}
+  $('#mm_chart').innerHTML=`<div class="mlg"><span><i style="background:var(--red)"></i>Faturamento</span><span><i style="background:#a89b95"></i>Gastos</span></div><div class="mm">${d.map(x=>`<div class="mc ${x.m==mes?'cur':''}" title="${mesLabel(x.m)}: faturou ${brl(x.fat)}, gastou ${brl(x.gastos)}"><div class="mb"><i class="f" style="height:${x.fat/max*100}%"></i><i class="g" style="height:${x.gastos/max*100}%"></i></div><span>${lab(x.m)}</span></div>`).join('')}</div>`;
+  const melhor=ativos.filter(x=>x.fat>0).sort((a,b)=>b.lucro-a.lucro)[0];
+  $('#mm_tbl').innerHTML=`<table><thead><tr><th>Mês</th><th class="n">Faturamento</th><th class="n">Compras</th><th class="n">Despesas</th><th class="n">Lucro</th><th class="n">Margem</th><th class="n">Lucro vs mês anterior</th></tr></thead><tbody>${d.slice().reverse().map((x,i,arr)=>{
+    const idx=d.length-1-i,ant=idx>0?d[idx-1]:null,vazio=!(x.fat>0||x.gastos>0);
+    const v=ant&&!vazio&&(ant.fat>0||ant.gastos>0)?x.lucro-ant.lucro:NaN;
+    return `<tr style="${x.m==mes?'background:#fbf3f2':''}${vazio?';color:var(--mut)':''}"><td><b>${mesLabel(x.m).replace(/^./,c=>c.toUpperCase())}</b></td><td class="n">${vazio?'—':brl(x.fat)}</td><td class="n">${vazio?'—':brl(x.comp)}</td><td class="n">${vazio?'—':brl(x.desp)}</td><td class="n"><b class="${vazio?'':x.lucro<0?'down':'up'}">${vazio?'—':brl(x.lucro)}</b></td><td class="n">${vazio||!(x.fat>0)?'—':pct(x.lucro/x.fat*100)}</td><td class="n">${isFinite(v)?`<span class="${v>=0?'up':'down'}">${v>=0?'▲':'▼'} ${brl(Math.abs(v))}</span>`:'—'}</td></tr>`}).join('')}</tbody></table>${melhor?`<p class="sub" style="margin:10px 0 0">Melhor mês do período: <b>${mesLabel(melhor.m).replace(/^./,c=>c.toUpperCase())}</b>, com lucro de ${brl(melhor.lucro)}.</p>`:''}`;
+}
+$('#mmChips').addEventListener('click',e=>{const n=e.target.dataset.n;if(n){mmN=+n;renderMeses()}});
 function renderLotes(){
   $('#lotesTbl').innerHTML=S.lotes.length?`<table><thead><tr><th>Data</th><th>Carcaça</th><th>Fornecedor</th><th class="n">Peso</th><th class="n">R$/@</th><th class="n">Custo total</th><th class="n">Perda</th><th class="n">Rendimento</th></tr></thead><tbody>${S.lotes.slice(0,8).map(l=>`<tr><td>${dt(l.d)}</td><td><b>${esc(l.nome)}</b></td><td>${esc(l.forn||'—')}</td><td class="n">${kgf(l.peso)}</td><td class="n">${brl(l.preco*ARROBA)}</td><td class="n">${brl(l.total)}</td><td class="n">${l.perdaKg!=null?pct(l.perdaKg/l.peso*100):'—'}</td><td class="n">${pct(l.rend)}</td></tr>`).join('')}</tbody></table>`:empty('🔪','Nenhuma desossa registrada ainda.');
 }
@@ -661,7 +704,8 @@ document.addEventListener('focusout',e=>{if(isPreco(e.target))fmtPreco(e.target)
 
 function render(){
   document.querySelectorAll('.mlbl').forEach(e=>e.textContent=mesLabel(mes));
-  renderResumo();renderLan();renderCad();renderLotes();renderDesRows();calcDes();
+  document.querySelectorAll('.mlbl2').forEach(e=>e.textContent=mesLabel(mes));
+  renderResumo();renderMeses();renderLan();renderCad();renderLotes();renderDesRows();calcDes();
 }
 ['v_d','cp_d','g_d'].forEach(i=>$('#'+i).value=hojeStr());
 fillCfg();fillCalcDefaults();calc();resetDes();render();
