@@ -25,6 +25,7 @@ nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;b
 nav button .ic{font-size:18px;width:22px;text-align:center}
 nav button:hover{background:#2e2624;color:#fff}
 nav button.on{background:var(--red);color:#fff;font-weight:600}
+nav .sep{height:1px;background:#3a302d;margin:10px 6px}
 .side-foot{margin-top:auto;font-size:12px;color:#8d807b;padding:10px}
 main{padding:30px 34px 70px;max-width:1120px;width:100%;min-width:0}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-30px -34px 24px;padding:14px 34px;background:rgba(244,241,238,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -38,6 +39,11 @@ main{padding:30px 34px 70px;max-width:1120px;width:100%;min-width:0}
 .refresh:hover{border-color:var(--red);color:var(--red)}
 .refresh:active .ri{transform:rotate(180deg)}
 .refresh:active{background:var(--redbg)}
+#btnMore{display:none;padding:0;width:40px;justify-content:center}
+.more{display:none;position:absolute;right:14px;top:calc(100% + 6px);background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 12px 40px #0005;padding:6px;min-width:210px;z-index:40}
+.more.open{display:block}
+.more button{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;padding:13px 12px;border-radius:10px;font:inherit;font-size:15px;cursor:pointer;text-align:left;color:var(--ink)}
+.more button:active{background:var(--redbg)}
 .page{display:none}.page.on{display:block;animation:in .18s ease}
 @keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .ph{margin-bottom:20px}.ph h1{font-size:26px;margin:0;letter-spacing:-.3px}.ph p{margin:4px 0 0;color:var(--mut)}
@@ -127,7 +133,7 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
 @media(max-width:900px){
  .top{margin:-20px -14px 18px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;background:linear-gradient(135deg,var(--red),var(--red2));border-bottom:0;color:#fff;box-shadow:0 2px 12px #0003}
  .top .tl i{display:grid}.top .mob{display:inline}.top .dsk{display:none}.top .tl small{color:#ffd9da}
- .top{flex-wrap:wrap}.top .tl{order:1;flex:1}.refresh{order:2}.top .mbar{order:3;flex:0 0 100%}.top .mbar .mlbl{min-width:0}
+ .top{flex-wrap:wrap}.top .tl{order:1;flex:1}.refresh{order:2}#btnMore{display:inline-flex}nav .sec,nav .sep{display:none}.top{gap:8px}.top .mbar{order:3;flex:0 0 100%}.top .mbar .mlbl{min-width:0}
  .top .mbar button{background:#fff2;border-color:#fff4;color:#fff;width:42px;height:38px}.top .mbar .mlbl{color:#fff;font-size:17px}
  .refresh{background:#fff2;border-color:#fff4;color:#fff;padding:0 12px;box-shadow:none}.refresh:hover{color:#fff;border-color:#fff8}.refresh:active{background:#fff4}
  .refresh .rt{display:none}
@@ -148,11 +154,12 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
   <div class="brand"><i>🥩</i>Açougue</div>
   <nav id="nav">
     <button data-t="resumo" class="on"><span class="ic">📊</span>Resumo</button>
-    <button data-t="lan"><span class="ic">💰</span>Lançar</button>
+    <button data-t="lan"><span class="ic">💰</span>Vendas</button>
     <button data-t="des"><span class="ic">🔪</span>Desossa</button>
     <button data-t="cad"><span class="ic">🥩</span>Cortes</button>
-    <button data-t="calc"><span class="ic">🧮</span>Calculadora</button>
-    <button data-t="cfg"><span class="ic">⚙️</span>Ajustes</button>
+    <div class="sep"></div>
+    <button data-t="calc" class="sec"><span class="ic">🧮</span>Calculadora</button>
+    <button data-t="cfg" class="sec"><span class="ic">⚙️</span>Ajustes</button>
   </nav>
   <div class="side-foot">Dados salvos neste navegador.<br>Faça backup em Ajustes.</div>
 </aside>
@@ -162,6 +169,8 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
   <div class="tl"><i>🥩</i><div><b><span class="mob">Açougue</span><span class="dsk" id="sauda">Olá</span></b><small id="hData"></small></div></div>
   <div class="mbar"><button data-mes="-1" aria-label="Mês anterior">‹</button><span class="mlbl"></span><button data-mes="1" aria-label="Próximo mês">›</button></div>
   <button class="refresh" id="btnRef" type="button" aria-label="Atualizar app"><span class="ri">↻</span><span class="rt">Atualizar app</span></button>
+  <button class="refresh" id="btnMore" type="button" aria-label="Mais opções" aria-expanded="false"><span class="ri">⋮</span></button>
+  <div class="more" id="moreMenu"><button data-t="calc"><span>🧮</span>Calculadora</button><button data-t="cfg"><span>⚙️</span>Ajustes</button></div>
 </header>
 
 <!-- ================= RESUMO ================= -->
@@ -182,7 +191,7 @@ details summary{cursor:pointer;color:var(--red);font-size:13.5px;font-weight:600
 
 <!-- ================= LANÇAR ================= -->
 <section id="lan" class="page">
-  <div class="ph"><h1>Lançamentos</h1><p>Venda do dia, compras e despesas.</p></div>
+  <div class="ph"><h1>Vendas e gastos</h1><p>Venda do dia, compras e despesas.</p></div>
   <div class="seg" id="seg">
     <button data-lt="v" class="on">Venda do dia</button>
     <button data-lt="c">Compras</button>
@@ -380,6 +389,10 @@ const mkf=m=>isFinite(m)?m.toFixed(3).replace('.',',')+'×':'—';
 const empty=(i,t)=>`<div class="empty"><b>${i}</b>${t}</div>`;
 
 /* ---------- navegação ---------- */
+function closeMore(){$('#moreMenu').classList.remove('open');$('#btnMore').setAttribute('aria-expanded','false')}
+$('#btnMore').onclick=e=>{e.stopPropagation();const o=$('#moreMenu').classList.toggle('open');$('#btnMore').setAttribute('aria-expanded',o)};
+$('#moreMenu').addEventListener('click',e=>{const b=e.target.closest('button');if(b){closeMore();go(b.dataset.t)}});
+document.addEventListener('click',e=>{if(!e.target.closest('#moreMenu'))closeMore()});
 function go(t){
   document.body.dataset.page=t;
   document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.t==t));
@@ -619,7 +632,7 @@ function totais(m){const f=soma(inMes(S.vendas,m)),c=soma(inMes(S.compras,m)),g=
 function renderResumo(){
   const t=totais(mes),pr=totais(mesShift(mes,-1)),temVenda=inMes(S.vendas,mes).length>0;
   const baixos=S.cortes.filter(c=>!c.partes&&pv(c)>0&&c.custo>0&&margemLiq(pv(c),c.custo,S.cfg.dv,S.cfg.df)<S.cfg.ml);
-  $('#alerts').innerHTML=(baixos.length?`<div class="note warn" style="margin:0 0 16px">⚠️ <b>${baixos.length} corte${baixos.length>1?'s':''} abaixo da meta de margem:</b> ${baixos.slice(0,6).map(c=>esc(c.nome)).join(', ')}${baixos.length>6?'…':''}. Veja na aba Cortes.</div>`:'')+(!temVenda?`<div class="note" style="margin:0 0 16px">Nenhuma venda lançada em ${mesLabel(mes)}. Use a aba <a href="#" data-go="lan" style="color:var(--red);font-weight:600">Lançar</a>.</div>`:'');
+  $('#alerts').innerHTML=(baixos.length?`<div class="note warn" style="margin:0 0 16px">⚠️ <b>${baixos.length} corte${baixos.length>1?'s':''} abaixo da meta de margem:</b> ${baixos.slice(0,6).map(c=>esc(c.nome)).join(', ')}${baixos.length>6?'…':''}. Veja na aba Cortes.</div>`:'')+(!temVenda?`<div class="note" style="margin:0 0 16px">Nenhuma venda lançada em ${mesLabel(mes)}. Use a aba <a href="#" data-go="lan" style="color:var(--red);font-weight:600">Vendas</a>.</div>`:'');
   const mg=t.fat>0?t.lucro/t.fat*100:NaN;
   $('#kpis').innerHTML=`
    <div class="kpi main"><span>Faturamento</span><b>${brl(t.fat)}</b>${pr.fat>0?`<span class="s">${t.fat>=pr.fat?'▲':'▼'} ${pct(Math.abs(t.fat/pr.fat-1)*100)} vs mês anterior</span>`:''}</div>
