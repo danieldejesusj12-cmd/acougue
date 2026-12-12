@@ -131,6 +131,7 @@ dialog h2{margin:0;font-size:18px}
 .grp{font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:14px 0 4px;border-bottom:2px solid var(--line)}
 .grp:first-child{padding-top:2px}
 .cn b{display:block}.cn small{color:var(--mut)}
+.osso{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;white-space:nowrap}.osso input{width:auto;margin:0}
 .x{border:0;background:none;color:#b9aaa4;cursor:pointer;font-size:17px;height:38px;min-width:34px;border-radius:8px}.x:hover{background:var(--badbg);color:var(--bad)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer;color:#5a4f4a}
@@ -406,6 +407,7 @@ details[open]>:not(summary){animation:fadeDown .45s cubic-bezier(.2,.9,.25,1)}
       <input id="n_nome" placeholder="Nome do corte (ex.: Picanha)" style="max-width:300px">
       <div class="inp pl" style="width:170px"><span class="u l">R$</span><input id="n_preco" placeholder="preço/kg" inputmode="decimal"></div>
       <div id="n_cls"></div>
+      <label class="osso" title="Vendido com osso, sem passar pela desossa"><input type="checkbox" id="n_osso"> Com osso (não desossa)</label>
       <button class="btn" id="n_add" type="button">Cadastrar</button>
     </div>
     <details class="inf" style="margin-top:12px"><summary aria-label="Mostrar explicação"><i>i</i><span>O que são os ícones</span></summary><p>A vaca com a parte de trás em vermelho é <b>traseiro</b>; com a parte da frente em vermelho é <b>dianteiro</b>. Toque de novo no botão marcado para desmarcar. <b>1ª</b> e <b>2ª</b> são a qualidade do corte.</p></details>
@@ -477,6 +479,7 @@ details[open]>:not(summary){animation:fadeDown .45s cubic-bezier(.2,.9,.25,1)}
     <div><label>Nome</label><input id="e_nome" maxlength="40"></div>
     <div><label>Preço de venda</label><div class="inp pl"><span class="u l">R$</span><input id="e_preco" data-enter="e_ok" inputmode="decimal" placeholder="0,00"></div></div>
     <div><label>Quarto e qualidade</label><div id="e_cls"></div></div>
+    <label class="osso" title="Vendido com osso, sem passar pela desossa"><input type="checkbox" id="e_osso"> Com osso (não desossa)</label>
   </div>
   <div id="e_msg" class="msg bad"></div>
   <div class="acts"><button class="btn" id="e_ok" type="button">Salvar</button><button class="btn ghost" value="cancel">Cancelar</button></div>
@@ -715,12 +718,12 @@ function renderDesRows(){
   const itens=S.cortes.filter(c=>!emPeca.has(c.id)),ord={T:0,D:1,'':2},anyQ=itens.some(c=>qInfo(c).q);
   itens.sort((a,b)=>(ord[qInfo(a).q]-ord[qInfo(b).q])||a.nome.localeCompare(b.nome));
   let ult=null;
-  box.innerHTML=itens.map(c=>{const g=qInfo(c).q,cab=anyQ&&g!==ult?`<div class="grp">${g?qIcon(g):''}${QN[g]||'Sem classificação'}</div>`:'';ult=g;return cab+`<div class="row cw" data-id="${c.id}"><div class="cn"><b>${esc(c.nome)}${qTag(c)}</b><small>${pv(c)>0?brl(pv(c))+'/kg'+(c.partes?' (média estimada) · peça emendada':''):'<span style="color:var(--bad)">sem preço cadastrado</span>'}</small></div><div class="inp pr"><input class="k" data-w="${c.id}" inputmode="decimal" placeholder="0" value="${esc(pesos[c.id]??'')}"><span class="u r">kg</span></div>${c.partes?'<span></span>':`<button class="pen" type="button" data-edit="${c.id}" aria-label="Editar ${esc(c.nome)}" title="Editar nome, preço e classe">${PEN}</button>`}</div>`}).join('');
+  box.innerHTML=itens.map(c=>{const g=qInfo(c).q,cab=anyQ&&g!==ult?`<div class="grp">${g?qIcon(g):''}${QN[g]||'Sem classificação'}</div>`:'';ult=g;return cab+`<div class="row cw" data-id="${c.id}"><div class="cn"><b>${esc(c.nome)}${qTag(c)}${c.osso?' <span class="tag mut">🦴 com osso</span>':''}</b><small>${pv(c)>0?brl(pv(c))+'/kg'+(c.partes?' (média estimada) · peça emendada':''):'<span style="color:var(--bad)">sem preço cadastrado</span>'}</small></div><div class="inp pr"><input class="k" data-w="${c.id}" inputmode="decimal" placeholder="0" value="${esc(pesos[c.id]??'')}"><span class="u r">kg</span></div>${c.partes?'<span></span>':`<button class="pen" type="button" data-edit="${c.id}" aria-label="Editar ${esc(c.nome)}" title="Editar nome, preço e classe">${PEN}</button>`}</div>`}).join('');
   if(foco){const el=box.querySelector(`[data-w="${foco}"]`);if(el)el.focus()}
 }
 function resetDes(){['d_nome','d_forn','d_peso','d_preco','d_perda'].forEach(i=>$('#'+i).value='');$('#d_extra').value='0';pesos={};renderDesRows();calcDes()}
 function readRows(){
-  return [...document.querySelectorAll('#d_rows .row.cw')].map(r=>{const c=S.cortes.find(x=>x.id==r.dataset.id);return{id:c.id,nome:c.nome,kg:num(r.querySelector('.k').value),ref:pv(c)}});
+  return [...document.querySelectorAll('#d_rows .row.cw')].map(r=>{const c=S.cortes.find(x=>x.id==r.dataset.id);return{id:c.id,nome:c.nome,kg:num(r.querySelector('.k').value),ref:pv(c),osso:!!c.osso}});
 }
 function calcDes(){
   const preco=num($('#d_preco').value),peso=num($('#d_peso').value),perda=num($('#d_perda').value),extra=num($('#d_extra').value);
@@ -754,7 +757,10 @@ function calcDes(){
   const {dv,df,ml}=S.cfg,mk=markup(dv,df,ml);
   if(!cortes.length||somaW<=0){tbl.innerHTML=empty('🔪','Digite o peso dos cortes no passo 2 para ver o custo e o preço de cada um.');return out}
   let somaCusto=0,somaFat=0,fatHoje=0,todosRef=true;
-  cortes.forEach(r=>{r.custo=total*w(r)/somaW/r.kg;r.sug=isFinite(mk)?r.custo*mk:NaN;somaCusto+=r.custo*r.kg;somaFat+=(r.sug||0)*r.kg;if(r.ref>0)fatHoje+=r.ref*r.kg;else todosRef=false});
+  const bruto=total/peso,kgOsso=cortes.filter(r=>r.osso).reduce((a,r)=>a+r.kg,0),kgOutros=somaW-kgOsso;
+  const custoOutros=kgOutros>0?Math.max(0,total-kgOsso*bruto)/kgOutros:NaN;
+  out.temOsso=kgOsso>0;
+  cortes.forEach(r=>{r.custo=kgOsso>0?(r.osso?bruto:custoOutros):total*w(r)/somaW/r.kg;r.sug=isFinite(mk)?r.custo*mk:NaN;somaCusto+=r.custo*r.kg;somaFat+=(r.sug||0)*r.kg;if(r.ref>0)fatHoje+=r.ref*r.kg;else todosRef=false});
   out.cortes=cortes;
   const linhas=cortes.map(r=>{
     const m=r.ref>0?margemLiq(r.ref,r.custo,dv,df):NaN,cls=!isFinite(m)?'':m>=ml?'ok':m>=0?'warn':'bad';
@@ -766,7 +772,7 @@ function calcDes(){
     hoje=`<div class="note ${cls}">Vendendo tudo aos <b>seus preços de hoje</b>: faturamento ${brl(fatHoje)}, lucro líquido <b>${brl(luc)}</b> (margem ${pct(mg)}${mg<ml?`, abaixo da meta de ${pct(ml)}`:''}). O preço do açougue é uma média: o corte nobre sustenta os baratos.</div>`}
   tbl.innerHTML=`<table><thead><tr><th>Corte</th><th class="n">Peso</th><th class="n">% da carcaça</th><th class="n">Custo/kg</th><th class="n">Valor do corte</th><th class="n">Preço sugerido/kg</th><th class="n">Preço hoje</th><th class="n">Margem hoje</th></tr></thead>
    <tbody>${linhas}</tbody><tfoot><tr><td>Total</td><td class="n">${kgf(kgCortes)}</td><td class="n">${pct(kgCortes/peso*100)}</td><td></td><td class="n">${brl(somaCusto)}</td><td></td><td></td><td></td></tr></tfoot></table>
-   <details class="inf" data-k="sug"${infoOpen.sug?' open':''} style="margin-top:10px"><summary aria-label="Mostrar explicação"><i>i</i><span>Como o preço sugerido é calculado</span></summary><p>Sugerido = custo × markup (${mkf(mk)}), com despesas de ${pct(dv+df)} e lucro de ${pct(ml)} dos Ajustes. Vendendo tudo ao sugerido: faturamento ${isFinite(somaFat)?brl(somaFat):'—'}${isFinite(somaFat)?`, lucro líquido ${brl(somaFat-somaCusto-somaFat*(dv+df)/100)}`:''}.</p></details>${hoje}${resumoQuarto(cortes,kgCortes)}`;
+   <details class="inf" data-k="sug"${infoOpen.sug?' open':''} style="margin-top:10px"><summary aria-label="Mostrar explicação"><i>i</i><span>Como o preço sugerido é calculado</span></summary><p>Sugerido = custo × markup (${mkf(mk)}), com despesas de ${pct(dv+df)} e lucro de ${pct(ml)} dos Ajustes. Vendendo tudo ao sugerido: faturamento ${isFinite(somaFat)?brl(somaFat):'—'}${isFinite(somaFat)?`, lucro líquido ${brl(somaFat-somaCusto-somaFat*(dv+df)/100)}`:''}.</p></details>${kgOsso>0?`<div class="note">🦴 Cortes <b>com osso</b> custam o valor bruto da carcaça (${brl(bruto)}/kg), sem pagar a perda. Os demais ficam com o que sobra: ${isFinite(custoOutros)?brl(custoOutros)+'/kg':'—'}. A perda lançada deve ser só dos cortes desossados.</div>`:''}${hoje}${resumoQuarto(cortes,kgCortes)}`;
   return out;
 }
 function resumoQuarto(cortes,kgT){
@@ -859,14 +865,14 @@ let editId=null,editCls={quarto:'',cat:''};
 function abrirEdit(id){
   const c=S.cortes.find(x=>x.id==id);editId=id;editCls={quarto:c.quarto||'',cat:c.cat||''};
   $('#e_nome').value=c.nome;$('#e_preco').value=c.preco>0?c.preco.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
-  $('#e_cls').innerHTML=tgHtml('edit',editCls.quarto,editCls.cat);$('#e_msg').textContent='';$('#dlgEdit').showModal();
+  $('#e_osso').checked=!!c.osso;$('#e_cls').innerHTML=tgHtml('edit',editCls.quarto,editCls.cat);$('#e_msg').textContent='';$('#dlgEdit').showModal();
 }
 $('#e_cls').addEventListener('click',e=>{const b=e.target.closest('[data-tg]');if(!b)return;const[,k,v]=b.dataset.tg.split('|');editCls[k]=editCls[k]==v?'':v;$('#e_cls').innerHTML=tgHtml('edit',editCls.quarto,editCls.cat)});
 $('#e_ok').onclick=()=>{
   const c=S.cortes.find(x=>x.id==editId),n=$('#e_nome').value.trim(),m=$('#e_msg');
   if(!n)return m.textContent='O nome não pode ficar vazio.';
   if(S.cortes.some(x=>x!=c&&x.nome.toLowerCase()==n.toLowerCase()))return m.textContent='Já existe um corte com esse nome.';
-  c.nome=n;c.preco=num($('#e_preco').value);c.quarto=editCls.quarto;c.cat=editCls.cat;
+  c.nome=n;c.preco=num($('#e_preco').value);c.quarto=editCls.quarto;c.cat=editCls.cat;c.osso=$('#e_osso').checked;
   save();$('#dlgEdit').close();render();toast('Corte atualizado ✓',true);
 };
 let novoCls={quarto:'',cat:''};
@@ -876,8 +882,8 @@ $('#n_cls').addEventListener('click',e=>{const b=e.target.closest('[data-tg]');i
 $('#n_add').onclick=()=>{
   const nome=$('#n_nome').value.trim();if(!nome)return;
   if(S.cortes.some(c=>c.nome.toLowerCase()==nome.toLowerCase()))return toast('Esse corte já existe.');
-  S.cortes.push({id:uid(),nome,preco:num($('#n_preco').value),custo:0,quarto:novoCls.quarto,cat:novoCls.cat});
-  $('#n_nome').value='';$('#n_preco').value='';drawNovo();save();render();toast('Corte cadastrado ✓',true);$('#n_nome').focus();
+  S.cortes.push({id:uid(),nome,preco:num($('#n_preco').value),custo:0,quarto:novoCls.quarto,cat:novoCls.cat,osso:$('#n_osso').checked});
+  $('#n_nome').value='';$('#n_osso').checked=false;$('#n_preco').value='';drawNovo();save();render();toast('Corte cadastrado ✓',true);$('#n_nome').focus();
 };
 
 /* ---------- lançamentos: venda do dia, compras, despesas ---------- */
